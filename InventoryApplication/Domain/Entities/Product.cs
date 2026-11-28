@@ -5,8 +5,8 @@ namespace InventoryApplication.Domain.Entities;
 public class Product
 {
     public int Id { get; set; }
-    public string Name { get; set; }
-    public string Sku { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Sku { get; set; } = string.Empty;
     public string? Description { get; set; }
 
     public decimal PurchPrice { get; set; }
@@ -21,7 +21,7 @@ public class Product
 
     // Foreign Key به SubCategory
     public int SubCategoryId { get; set; }
-    public SubCategory SubCategory { get; set; }
+    public SubCategory SubCategory { get; set; } = null!;
 
     // تاریخچه قیمت
     public ICollection<ProductPriceHistory> ProductPriceHistories { get; set; }

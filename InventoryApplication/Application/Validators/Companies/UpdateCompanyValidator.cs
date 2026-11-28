@@ -7,9 +7,36 @@ public class UpdateCompanyValidator : AbstractValidator<UpdateCompanyDto>
 {
     public UpdateCompanyValidator()
     {
-        RuleFor(p => p.Name).NotEmpty().WithMessage("نام کمپانی نمیتواند خالی باشد").MaximumLength(50)
-            .WithMessage("نام کمپانی نمیتواند بیشتر از 50 کرکتر باشد");
-        RuleFor(p => p.Email).EmailAddress().MaximumLength(150).WithMessage("بیشتز از 150 کارکتر مجاز نیست");
-        RuleFor(c => c.PhoneNumber).MaximumLength(14).WithMessage("نباید بیشتر از 14 رقم باشد");
+        RuleFor(c => c.Id)
+            .GreaterThan(0).WithMessage("شناسه شرکت معتبر نیست");
+
+        RuleFor(c => c.Name)
+            .NotEmpty().WithMessage("نام شرکت نباید خالی باشد")
+            .MaximumLength(150).WithMessage("نام شرکت نباید بیشتر از 150 کاراکتر باشد");
+
+        RuleFor(c => c.Email)
+            .EmailAddress().WithMessage("فرمت ایمیل معتبر نیست")
+            .When(c => !string.IsNullOrWhiteSpace(c.Email));
+
+        RuleFor(c => c.Email)
+            .MaximumLength(150).WithMessage("ایمیل نباید بیشتر از 150 کاراکتر باشد");
+
+        RuleFor(c => c.PhoneNumber)
+            .MaximumLength(14).WithMessage("شماره تماس نباید بیشتر از 14 رقم باشد");
+
+        RuleFor(c => c.Website)
+            .MaximumLength(200).WithMessage("وب‌سایت نباید بیشتر از 200 کاراکتر باشد");
+
+        RuleFor(c => c.Address)
+            .MaximumLength(500).WithMessage("آدرس نباید بیشتر از 500 کاراکتر باشد");
+
+        RuleFor(c => c.NationalId)
+            .MaximumLength(20).WithMessage("شناسه ملی نباید بیشتر از 20 کاراکتر باشد");
+
+        RuleFor(c => c.EconomicCode)
+            .MaximumLength(20).WithMessage("کد اقتصادی نباید بیشتر از 20 کاراکتر باشد");
+
+        RuleFor(c => c.RegistrationNumber)
+            .MaximumLength(30).WithMessage("شماره ثبت نباید بیشتر از 30 کاراکتر باشد");
     }
 }

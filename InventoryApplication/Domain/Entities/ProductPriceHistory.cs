@@ -9,6 +9,6 @@ public class ProductPriceHistory
     public decimal PurchPrice { get; set; } 
     //رابطه با product
     public int ProductId { get; set; }
-    public Product Product { get; set; }  
+    public Product Product { get; set; } = null!;
 
 }

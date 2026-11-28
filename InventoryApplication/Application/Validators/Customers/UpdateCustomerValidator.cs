@@ -1,15 +1,34 @@
 using FluentValidation;
 using InventoryApplication.Application.DTOs.Customers;
+
 namespace InventoryApplication.Application.Validators.Customers;
 
 public class UpdateCustomerValidator : AbstractValidator<UpdateCustomerDto>
 {
-    public  UpdateCustomerValidator()
+    public UpdateCustomerValidator()
     {
-        RuleFor(c => c.Name).NotEmpty().WithMessage("نام اجباریست").MaximumLength(200);
-        RuleFor(c => c.PhoneNumber).MaximumLength(14).WithMessage("شماره تلفن بیش از 14 رقم مجاز نیست");
-        RuleFor(a => a.Address).MaximumLength(500).WithMessage("ادرس بیش از 500 کارکتر مجاز نیست");
-        RuleFor(p=>p.Email).MaximumLength(150).EmailAddress();
-        
+        RuleFor(c => c.Id)
+            .GreaterThan(0).WithMessage("شناسه مشتری معتبر نیست");
+
+        RuleFor(c => c.Name)
+            .NotEmpty().WithMessage("نام مشتری الزامی است")
+            .MaximumLength(150).WithMessage("نام مشتری نباید بیشتر از 150 کاراکتر باشد");
+
+        RuleFor(c => c.PhoneNumber)
+            .MaximumLength(14).WithMessage("شماره تماس نباید بیشتر از 14 رقم باشد");
+
+        RuleFor(c => c.Email)
+            .EmailAddress().WithMessage("فرمت ایمیل معتبر نیست")
+            .When(c => !string.IsNullOrWhiteSpace(c.Email));
+
+        RuleFor(c => c.Email)
+            .MaximumLength(150).WithMessage("ایمیل نباید بیشتر از 150 کاراکتر باشد");
+
+        RuleFor(c => c.Address)
+            .MaximumLength(500).WithMessage("آدرس نباید بیشتر از 500 کاراکتر باشد");
+
+        RuleFor(c => c.CompanyId)
+            .GreaterThan(0).WithMessage("شناسه شرکت معتبر نیست")
+            .When(c => c.CompanyId.HasValue);
     }
 }
