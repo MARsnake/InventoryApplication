@@ -1,4 +1,4 @@
-using InventoryApplication.Domain.Entities.Customers_Companies;
+namespace InventoryApplication.Domain.Entities.Customers_Companies;
 
 public class Company
 {

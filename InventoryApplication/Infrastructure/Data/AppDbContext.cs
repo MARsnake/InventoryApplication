@@ -10,6 +10,8 @@ public class AppDbContext : DbContext
     public DbSet<Category> Categories { get; set; }
     public DbSet<SubCategory> SubCategories { get; set; }
     public DbSet<ProductPriceHistory> ProductPriceHistories { get; set; }
+    public DbSet<Customer> Customers { get; set; }
+    public DbSet<Company> Companies { get; set; }
 
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
