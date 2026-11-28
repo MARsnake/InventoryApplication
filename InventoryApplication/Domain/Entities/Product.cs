@@ -1,5 +1,5 @@
-﻿
-using InventoryApplication.Domain.Enum;
+﻿using InventoryApplication.Domain.Enum;
+
 namespace InventoryApplication.Domain.Entities;
 
 public class Product
@@ -9,21 +9,24 @@ public class Product
     public string Sku { get; set; } = string.Empty;
     public string? Description { get; set; }
 
-    public decimal PurchasePrice { get; set; }
-    public decimal SalePrice { get; set; }
-    public decimal Quantity { get; set; }
+    public decimal? SalePrice { get; set; }
     public UnitType Unit { get; set; } = UnitType.Piece;
 
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime? UpdatedAt { get; set; } 
+    public DateTime? UpdatedAt { get; set; }
 
-    // Foreign Key به SubCategory
+    // Foreign Keys
+    public int CategoryId { get; set; }
+    public Category Category { get; set; } = null!;
+
     public int SubCategoryId { get; set; }
     public SubCategory SubCategory { get; set; } = null!;
 
-    // تاریخچه قیمت
-    public ICollection<ProductPriceHistory> ProductPriceHistories { get; set; }
-        = new List<ProductPriceHistory>();
+    // Navigation Properties
+    public ICollection<PurchaseItem> PurchaseItems { get; set; } = new List<PurchaseItem>();
+    public ICollection<SaleItem> SaleItems { get; set; } = new List<SaleItem>();
+    public ICollection<StockMovement> StockMovements { get; set; } = new List<StockMovement>();
+    public ICollection<ProductPriceHistory> ProductPriceHistories { get; set; } = new List<ProductPriceHistory>();
 }
