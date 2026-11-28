@@ -10,14 +10,11 @@ public class StockMovement
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string? Description { get; set; }
 
-    // Required Foreign Keys
-    public int ProductId { get; set; }
-    public Product Product { get; set; } = null!;
-
+    // Required Foreign Key (Product is accessed via StockLot.PurchaseItem.Product)
     public int StockLotId { get; set; }
     public StockLot StockLot { get; set; } = null!;
 
-    // Optional Source Foreign Keys
+    // Optional Source Foreign Keys (at most one matches MovementType)
     public int? PurchaseItemId { get; set; }
     public PurchaseItem? PurchaseItem { get; set; }
 

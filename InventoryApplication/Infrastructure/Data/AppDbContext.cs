@@ -35,6 +35,11 @@ public class AppDbContext : DbContext
         // Product
         modelBuilder.Entity<Product>(entity =>
         {
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" IS NULL OR \"SalePrice\" >= 0");
+            });
+
             entity.HasKey(p => p.Id);
 
             entity.Property(p => p.Unit)
@@ -64,10 +69,11 @@ public class AppDbContext : DbContext
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Product -> SubCategory (Required)
+            // Product -> SubCategory (Composite FK guarantees SubCategory belongs to the same Category)
             entity.HasOne(p => p.SubCategory)
                 .WithMany(s => s.Products)
-                .HasForeignKey(p => p.SubCategoryId)
+                .HasForeignKey(p => new { p.SubCategoryId, p.CategoryId })
+                .HasPrincipalKey(s => new { s.Id, s.CategoryId })
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -100,6 +106,9 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(s => s.Id);
 
+            // Alternate key used as principal key for Product's composite FK (SubCategoryId, CategoryId)
+            entity.HasAlternateKey(s => new { s.Id, s.CategoryId });
+
             entity.Property(s => s.Name)
                 .IsRequired()
                 .HasMaxLength(150);
@@ -120,6 +129,12 @@ public class AppDbContext : DbContext
         // ProductPriceHistory
         modelBuilder.Entity<ProductPriceHistory>(entity =>
         {
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_ProductPriceHistories_OldSalePrice_NonNegative", "\"OldSalePrice\" IS NULL OR \"OldSalePrice\" >= 0");
+                t.HasCheckConstraint("CK_ProductPriceHistories_NewSalePrice_NonNegative", "\"NewSalePrice\" >= 0");
+            });
+
             entity.HasKey(h => h.Id);
 
             entity.Property(h => h.OldSalePrice)
@@ -179,7 +194,12 @@ public class AppDbContext : DbContext
         // PurchaseItem
         modelBuilder.Entity<PurchaseItem>(entity =>
         {
-            entity.ToTable(t => t.HasCheckConstraint("CK_PurchaseItems_Quantity_Positive", "\"Quantity\" > 0"));
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_PurchaseItems_Quantity_Positive", "\"Quantity\" > 0");
+                t.HasCheckConstraint("CK_PurchaseItems_PurchasePrice_NonNegative", "\"PurchasePrice\" >= 0");
+                t.HasCheckConstraint("CK_PurchaseItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
+            });
 
             entity.HasKey(pi => pi.Id);
 
@@ -215,6 +235,8 @@ public class AppDbContext : DbContext
             {
                 t.HasCheckConstraint("CK_StockLots_InitialQuantity_Positive", "\"InitialQuantity\" > 0");
                 t.HasCheckConstraint("CK_StockLots_RemainingQuantity_NonNegative", "\"RemainingQuantity\" >= 0");
+                t.HasCheckConstraint("CK_StockLots_PurchasePrice_NonNegative", "\"PurchasePrice\" >= 0");
+                t.HasCheckConstraint("CK_StockLots_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
             });
 
             entity.HasKey(l => l.Id);
@@ -261,7 +283,12 @@ public class AppDbContext : DbContext
         // SaleItem
         modelBuilder.Entity<SaleItem>(entity =>
         {
-            entity.ToTable(t => t.HasCheckConstraint("CK_SaleItems_Quantity_Positive", "\"Quantity\" > 0"));
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_SaleItems_Quantity_Positive", "\"Quantity\" > 0");
+                t.HasCheckConstraint("CK_SaleItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" IS NULL OR \"SuggestedSalePrice\" >= 0");
+                t.HasCheckConstraint("CK_SaleItems_ActualSalePrice_NonNegative", "\"ActualSalePrice\" >= 0");
+            });
 
             entity.HasKey(si => si.Id);
 
@@ -293,7 +320,10 @@ public class AppDbContext : DbContext
         // SaleItemAllocation
         modelBuilder.Entity<SaleItemAllocation>(entity =>
         {
-            entity.ToTable(t => t.HasCheckConstraint("CK_SaleItemAllocations_Quantity_Positive", "\"Quantity\" > 0"));
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_SaleItemAllocations_Quantity_Positive", "\"Quantity\" > 0");
+            });
 
             entity.HasKey(a => a.Id);
 
@@ -338,7 +368,10 @@ public class AppDbContext : DbContext
         // SaleReturnItem
         modelBuilder.Entity<SaleReturnItem>(entity =>
         {
-            entity.ToTable(t => t.HasCheckConstraint("CK_SaleReturnItems_Quantity_Positive", "\"Quantity\" > 0"));
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_SaleReturnItems_Quantity_Positive", "\"Quantity\" > 0");
+            });
 
             entity.HasKey(ri => ri.Id);
 
@@ -364,7 +397,18 @@ public class AppDbContext : DbContext
         // StockMovement
         modelBuilder.Entity<StockMovement>(entity =>
         {
-            entity.ToTable(t => t.HasCheckConstraint("CK_StockMovements_Quantity_Positive", "\"Quantity\" > 0"));
+            entity.ToTable(t =>
+            {
+                t.HasCheckConstraint("CK_StockMovements_Quantity_Positive", "\"Quantity\" > 0");
+                t.HasCheckConstraint(
+                    "CK_StockMovements_Source_Matches_MovementType",
+                    "(" +
+                    "(\"MovementType\" = 'PurchaseIn' AND \"PurchaseItemId\" IS NOT NULL AND \"SaleItemAllocationId\" IS NULL AND \"SaleReturnItemId\" IS NULL) OR " +
+                    "(\"MovementType\" = 'SaleOut' AND \"PurchaseItemId\" IS NULL AND \"SaleItemAllocationId\" IS NOT NULL AND \"SaleReturnItemId\" IS NULL) OR " +
+                    "(\"MovementType\" = 'ReturnIn' AND \"PurchaseItemId\" IS NULL AND \"SaleItemAllocationId\" IS NULL AND \"SaleReturnItemId\" IS NOT NULL) OR " +
+                    "(\"MovementType\" IN ('AdjustmentIn', 'AdjustmentOut') AND \"PurchaseItemId\" IS NULL AND \"SaleItemAllocationId\" IS NULL AND \"SaleReturnItemId\" IS NULL)" +
+                    ")");
+            });
 
             entity.HasKey(m => m.Id);
 
@@ -377,19 +421,13 @@ public class AppDbContext : DbContext
             entity.Property(m => m.Description)
                 .HasMaxLength(1000);
 
-            entity.HasOne(m => m.Product)
-                .WithMany(p => p.StockMovements)
-                .HasForeignKey(m => m.ProductId)
-                .IsRequired()
-                .OnDelete(DeleteBehavior.Restrict);
-
             entity.HasOne(m => m.StockLot)
                 .WithMany(l => l.StockMovements)
                 .HasForeignKey(m => m.StockLotId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Optional source relationships
+            // Optional source relationships (validated by CK_StockMovements_Source_Matches_MovementType)
             entity.HasOne(m => m.PurchaseItem)
                 .WithMany(pi => pi.StockMovements)
                 .HasForeignKey(m => m.PurchaseItemId)
