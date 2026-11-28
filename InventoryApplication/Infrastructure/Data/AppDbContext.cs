@@ -43,7 +43,7 @@ public class AppDbContext : DbContext
             entity.Property(p => p.Description)
                 .HasMaxLength(1000);
 
-            entity.Property(p => p.PurchPrice)
+            entity.Property(p => p.PurchasePrice)
                 .HasPrecision(18, 2);
 
             entity.Property(p => p.SalePrice)
@@ -112,7 +112,7 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(h => h.Id);
 
-            entity.Property(h => h.PurchPrice)
+            entity.Property(h => h.PurchasePrice)
                 .HasPrecision(18, 2);
 
             entity.Property(h => h.SalePrice)

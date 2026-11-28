@@ -5,13 +5,13 @@ public class ProductDto
 {
     public int Id { get; set; }
 
-    public required string Name { get; set; }
+    public required string ProductName { get; set; }
 
     public required string Sku { get; set; }
 
     public string? Description { get; set; }
 
-    public decimal PurchPrice { get; set; }
+    public decimal PurchasePrice { get; set; }
 
     public decimal SalePrice { get; set; }
 

@@ -9,7 +9,7 @@ public class Product
     public string Sku { get; set; } = string.Empty;
     public string? Description { get; set; }
 
-    public decimal PurchPrice { get; set; }
+    public decimal PurchasePrice { get; set; }
     public decimal SalePrice { get; set; }
     public decimal Quantity { get; set; }
     public UnitType Unit { get; set; } = UnitType.Piece;
