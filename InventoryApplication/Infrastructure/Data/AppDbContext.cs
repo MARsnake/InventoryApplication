@@ -1,5 +1,5 @@
 using InventoryApplication.Domain.Entities;
-using InventoryApplication.Domain.Entities.Customers_Companies;
+using InventoryApplication.Domain.Entities.CustomersAndCompanies;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryApplication.Infrastructure.Data;
