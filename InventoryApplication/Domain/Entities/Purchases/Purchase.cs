@@ -16,6 +16,6 @@ public class Purchase
     public int SupplierId { get; set; }
     public Supplier Supplier { get; set; } = null!;
 
-    // Navigation Property
+    // Navigation  Property
     public ICollection<PurchaseItem> PurchaseItems { get; set; } = new List<PurchaseItem>();
 }

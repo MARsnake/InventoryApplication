@@ -35,6 +35,7 @@ public class AppDbContext : DbContext
         // Product
         modelBuilder.Entity<Product>(entity =>
         {
+            //تعریف یک شرط در postgres برای اینکه بفهمه اگه ایتم داشتیم مقدارش saleprice نباید منفی باشه اگه حتی خالی باشه
             entity.ToTable(t =>
             {
                 t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" IS NULL OR \"SalePrice\" >= 0");
