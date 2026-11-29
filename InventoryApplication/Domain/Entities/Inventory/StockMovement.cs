@@ -1,6 +1,8 @@
+using InventoryApplication.Domain.Entities.Purchases;
+using InventoryApplication.Domain.Entities.Sales;
 using InventoryApplication.Domain.Enum;
 
-namespace InventoryApplication.Domain.Entities;
+namespace InventoryApplication.Domain.Entities.Inventory;
 
 public class StockMovement
 {
@@ -14,7 +16,7 @@ public class StockMovement
     public int StockLotId { get; set; }
     public StockLot StockLot { get; set; } = null!;
 
-    // Optional Source Foreign Keys (at most one matches MovementType)
+    // Source Foreign Keys (at most one matches MovementType)
     public int? PurchaseItemId { get; set; }
     public PurchaseItem? PurchaseItem { get; set; }
 

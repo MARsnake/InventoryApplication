@@ -1,6 +1,8 @@
-﻿using InventoryApplication.Domain.Enum;
+﻿using InventoryApplication.Domain.Entities.Purchases;
+using InventoryApplication.Domain.Entities.Sales;
+using InventoryApplication.Domain.Enum;
 
-namespace InventoryApplication.Domain.Entities;
+namespace InventoryApplication.Domain.Entities.Products;
 
 public class Product
 {
@@ -9,7 +11,7 @@ public class Product
     public string Sku { get; set; } = string.Empty;
     public string? Description { get; set; }
 
-    public decimal? SalePrice { get; set; }
+    public decimal SalePrice { get; set; }
     public UnitType Unit { get; set; } = UnitType.Piece;
 
     public bool IsActive { get; set; } = true;
@@ -17,10 +19,7 @@ public class Product
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime? UpdatedAt { get; set; }
 
-    // Foreign Keys
-    public int CategoryId { get; set; }
-    public Category Category { get; set; } = null!;
-
+    // Foreign Key (Category is accessed via SubCategory.Category)
     public int SubCategoryId { get; set; }
     public SubCategory SubCategory { get; set; } = null!;
 

@@ -1,4 +1,4 @@
-namespace InventoryApplication.Domain.Entities;
+namespace InventoryApplication.Domain.Entities.Products;
 
 public class Category
 {
@@ -8,7 +8,6 @@ public class Category
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-    // Navigation Properties
+    // Navigation Property
     public ICollection<SubCategory> SubCategories { get; set; } = new List<SubCategory>();
-    public ICollection<Product> Products { get; set; } = new List<Product>();
 }

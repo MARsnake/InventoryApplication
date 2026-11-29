@@ -1,4 +1,7 @@
-namespace InventoryApplication.Domain.Entities;
+using InventoryApplication.Domain.Entities.Purchases;
+using InventoryApplication.Domain.Entities.Sales;
+
+namespace InventoryApplication.Domain.Entities.Inventory;
 
 public class StockLot
 {

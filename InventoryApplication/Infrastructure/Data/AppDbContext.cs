@@ -1,5 +1,8 @@
-using InventoryApplication.Domain.Entities;
 using InventoryApplication.Domain.Entities.CustomersAndCompanies;
+using InventoryApplication.Domain.Entities.Inventory;
+using InventoryApplication.Domain.Entities.Products;
+using InventoryApplication.Domain.Entities.Purchases;
+using InventoryApplication.Domain.Entities.Sales;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryApplication.Infrastructure.Data;
@@ -35,10 +38,10 @@ public class AppDbContext : DbContext
         // Product
         modelBuilder.Entity<Product>(entity =>
         {
-            //تعریف یک شرط در postgres برای اینکه بفهمه اگه ایتم داشتیم مقدارش saleprice نباید منفی باشه اگه حتی خالی باشه
+            // تعریف شرط در PostgreSQL برای اینکه مقدار SalePrice منفی نباشد
             entity.ToTable(t =>
             {
-                t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" IS NULL OR \"SalePrice\" >= 0");
+                t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" >= 0");
             });
 
             entity.HasKey(p => p.Id);
@@ -63,18 +66,10 @@ public class AppDbContext : DbContext
             entity.Property(p => p.SalePrice)
                 .HasPrecision(18, 2);
 
-            // Product -> Category (Required)
-            entity.HasOne(p => p.Category)
-                .WithMany(c => c.Products)
-                .HasForeignKey(p => p.CategoryId)
-                .IsRequired()
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Product -> SubCategory (Composite FK guarantees SubCategory belongs to the same Category)
+            // Product -> SubCategory (Category is accessed via SubCategory.Category)
             entity.HasOne(p => p.SubCategory)
                 .WithMany(s => s.Products)
-                .HasForeignKey(p => new { p.SubCategoryId, p.CategoryId })
-                .HasPrincipalKey(s => new { s.Id, s.CategoryId })
+                .HasForeignKey(p => p.SubCategoryId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -106,9 +101,6 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<SubCategory>(entity =>
         {
             entity.HasKey(s => s.Id);
-
-            // Alternate key used as principal key for Product's composite FK (SubCategoryId, CategoryId)
-            entity.HasAlternateKey(s => new { s.Id, s.CategoryId });
 
             entity.Property(s => s.Name)
                 .IsRequired()

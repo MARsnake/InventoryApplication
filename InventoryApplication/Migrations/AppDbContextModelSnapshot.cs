@@ -22,31 +22,6 @@ namespace InventoryApplication.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Category", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("Categories");
-                });
-
             modelBuilder.Entity("InventoryApplication.Domain.Entities.CustomersAndCompanies.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -128,7 +103,138 @@ namespace InventoryApplication.Migrations
                     b.ToTable("Customers");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Product", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Inventory.StockLot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("InitialQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<int>("PurchaseItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("PurchasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("RemainingQuantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<decimal>("SuggestedSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PurchaseItemId")
+                        .IsUnique();
+
+                    b.ToTable("StockLots", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockLots_InitialQuantity_Positive", "\"InitialQuantity\" > 0");
+
+                            t.HasCheckConstraint("CK_StockLots_PurchasePrice_NonNegative", "\"PurchasePrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_StockLots_RemainingQuantity_NonNegative", "\"RemainingQuantity\" >= 0");
+
+                            t.HasCheckConstraint("CK_StockLots_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Inventory.StockMovement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("MovementType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("PurchaseItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<int?>("SaleItemAllocationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SaleReturnItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StockLotId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PurchaseItemId");
+
+                    b.HasIndex("SaleItemAllocationId");
+
+                    b.HasIndex("SaleReturnItemId");
+
+                    b.HasIndex("StockLotId");
+
+                    b.ToTable("StockMovements", t =>
+                        {
+                            t.HasCheckConstraint("CK_StockMovements_Quantity_Positive", "\"Quantity\" > 0");
+
+                            t.HasCheckConstraint("CK_StockMovements_Source_Matches_MovementType", "((\"MovementType\" = 'PurchaseIn' AND \"PurchaseItemId\" IS NOT NULL AND \"SaleItemAllocationId\" IS NULL AND \"SaleReturnItemId\" IS NULL) OR (\"MovementType\" = 'SaleOut' AND \"PurchaseItemId\" IS NULL AND \"SaleItemAllocationId\" IS NOT NULL AND \"SaleReturnItemId\" IS NULL) OR (\"MovementType\" = 'ReturnIn' AND \"PurchaseItemId\" IS NULL AND \"SaleItemAllocationId\" IS NULL AND \"SaleReturnItemId\" IS NOT NULL) OR (\"MovementType\" IN ('AdjustmentIn', 'AdjustmentOut') AND \"PurchaseItemId\" IS NULL AND \"SaleItemAllocationId\" IS NULL AND \"SaleReturnItemId\" IS NULL))");
+                        });
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.Product", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -150,14 +256,6 @@ namespace InventoryApplication.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
-
-                    b.Property<decimal>("PurchasePrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("Quantity")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
 
                     b.Property<decimal>("SalePrice")
                         .HasPrecision(18, 2)
@@ -185,10 +283,13 @@ namespace InventoryApplication.Migrations
 
                     b.HasIndex("SubCategoryId");
 
-                    b.ToTable("Products");
+                    b.ToTable("Products", t =>
+                        {
+                            t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" >= 0");
+                        });
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.ProductPriceHistory", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.ProductPriceHistory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -203,25 +304,30 @@ namespace InventoryApplication.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<decimal>("NewSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal?>("OldSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
-
-                    b.Property<decimal>("PurchasePrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
-                    b.Property<decimal>("SalePrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("ProductPriceHistories");
+                    b.ToTable("ProductPriceHistories", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProductPriceHistories_NewSalePrice_NonNegative", "\"NewSalePrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_ProductPriceHistories_OldSalePrice_NonNegative", "\"OldSalePrice\" IS NULL OR \"OldSalePrice\" >= 0");
+                        });
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.SubCategory", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.SubCategory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -232,9 +338,15 @@ namespace InventoryApplication.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -249,6 +361,308 @@ namespace InventoryApplication.Migrations
                     b.ToTable("SubCategories");
                 });
 
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Purchase", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("PurchaseDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PurchaseNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PurchaseNumber")
+                        .IsUnique();
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("Purchases");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.PurchaseItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PurchaseId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("PurchasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<decimal>("SuggestedSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("PurchaseId");
+
+                    b.ToTable("PurchaseItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseItems_PurchasePrice_NonNegative", "\"PurchasePrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_PurchaseItems_Quantity_Positive", "\"Quantity\" > 0");
+
+                            t.HasCheckConstraint("CK_PurchaseItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Supplier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Suppliers");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.Sale", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("SaleDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SaleNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SaleNumber")
+                        .IsUnique();
+
+                    b.ToTable("Sales");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("ActualSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<int>("SaleId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("SuggestedSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("SaleId");
+
+                    b.ToTable("SaleItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleItems_ActualSalePrice_NonNegative", "\"ActualSalePrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_SaleItems_Quantity_Positive", "\"Quantity\" > 0");
+
+                            t.HasCheckConstraint("CK_SaleItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" IS NULL OR \"SuggestedSalePrice\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleItemAllocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<int>("SaleItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StockLotId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SaleItemId");
+
+                    b.HasIndex("StockLotId");
+
+                    b.ToTable("SaleItemAllocations", t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleItemAllocations_Quantity_Positive", "\"Quantity\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleReturn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("ReturnDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReturnNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("SaleId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReturnNumber")
+                        .IsUnique();
+
+                    b.HasIndex("SaleId");
+
+                    b.ToTable("SaleReturns");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleReturnItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<int>("SaleItemAllocationId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SaleReturnId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SaleItemAllocationId");
+
+                    b.HasIndex("SaleReturnId");
+
+                    b.ToTable("SaleReturnItems", t =>
+                        {
+                            t.HasCheckConstraint("CK_SaleReturnItems_Quantity_Positive", "\"Quantity\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("InventoryApplication.Domain.Entities.CustomersAndCompanies.Customer", b =>
                 {
                     b.HasOne("InventoryApplication.Domain.Entities.CustomersAndCompanies.Company", "Company")
@@ -259,9 +673,52 @@ namespace InventoryApplication.Migrations
                     b.Navigation("Company");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Product", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Inventory.StockLot", b =>
                 {
-                    b.HasOne("InventoryApplication.Domain.Entities.SubCategory", "SubCategory")
+                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.PurchaseItem", "PurchaseItem")
+                        .WithOne("StockLot")
+                        .HasForeignKey("InventoryApplication.Domain.Entities.Inventory.StockLot", "PurchaseItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PurchaseItem");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Inventory.StockMovement", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.PurchaseItem", "PurchaseItem")
+                        .WithMany("StockMovements")
+                        .HasForeignKey("PurchaseItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("InventoryApplication.Domain.Entities.Sales.SaleItemAllocation", "SaleItemAllocation")
+                        .WithMany("StockMovements")
+                        .HasForeignKey("SaleItemAllocationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("InventoryApplication.Domain.Entities.Sales.SaleReturnItem", "SaleReturnItem")
+                        .WithMany("StockMovements")
+                        .HasForeignKey("SaleReturnItemId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("InventoryApplication.Domain.Entities.Inventory.StockLot", "StockLot")
+                        .WithMany("StockMovements")
+                        .HasForeignKey("StockLotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("PurchaseItem");
+
+                    b.Navigation("SaleItemAllocation");
+
+                    b.Navigation("SaleReturnItem");
+
+                    b.Navigation("StockLot");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.Product", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.Products.SubCategory", "SubCategory")
                         .WithMany("Products")
                         .HasForeignKey("SubCategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -270,9 +727,9 @@ namespace InventoryApplication.Migrations
                     b.Navigation("SubCategory");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.ProductPriceHistory", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.ProductPriceHistory", b =>
                 {
-                    b.HasOne("InventoryApplication.Domain.Entities.Product", "Product")
+                    b.HasOne("InventoryApplication.Domain.Entities.Products.Product", "Product")
                         .WithMany("ProductPriceHistories")
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -281,9 +738,9 @@ namespace InventoryApplication.Migrations
                     b.Navigation("Product");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.SubCategory", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.SubCategory", b =>
                 {
-                    b.HasOne("InventoryApplication.Domain.Entities.Category", "Category")
+                    b.HasOne("InventoryApplication.Domain.Entities.Products.Category", "Category")
                         .WithMany("SubCategories")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -292,9 +749,102 @@ namespace InventoryApplication.Migrations
                     b.Navigation("Category");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Category", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Purchase", b =>
                 {
-                    b.Navigation("SubCategories");
+                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.Supplier", "Supplier")
+                        .WithMany("Purchases")
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.PurchaseItem", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.Products.Product", "Product")
+                        .WithMany("PurchaseItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.Purchase", "Purchase")
+                        .WithMany("PurchaseItems")
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Purchase");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleItem", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.Products.Product", "Product")
+                        .WithMany("SaleItems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryApplication.Domain.Entities.Sales.Sale", "Sale")
+                        .WithMany("SaleItems")
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Sale");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleItemAllocation", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.Sales.SaleItem", "SaleItem")
+                        .WithMany("Allocations")
+                        .HasForeignKey("SaleItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryApplication.Domain.Entities.Inventory.StockLot", "StockLot")
+                        .WithMany("SaleItemAllocations")
+                        .HasForeignKey("StockLotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SaleItem");
+
+                    b.Navigation("StockLot");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleReturn", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.Sales.Sale", "Sale")
+                        .WithMany("SaleReturns")
+                        .HasForeignKey("SaleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Sale");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleReturnItem", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.Sales.SaleItemAllocation", "SaleItemAllocation")
+                        .WithMany("SaleReturnItems")
+                        .HasForeignKey("SaleItemAllocationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("InventoryApplication.Domain.Entities.Sales.SaleReturn", "SaleReturn")
+                        .WithMany("SaleReturnItems")
+                        .HasForeignKey("SaleReturnId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("SaleItemAllocation");
+
+                    b.Navigation("SaleReturn");
                 });
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.CustomersAndCompanies.Company", b =>
@@ -302,14 +852,76 @@ namespace InventoryApplication.Migrations
                     b.Navigation("Customers");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Product", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Inventory.StockLot", b =>
                 {
-                    b.Navigation("ProductPriceHistories");
+                    b.Navigation("SaleItemAllocations");
+
+                    b.Navigation("StockMovements");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.SubCategory", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.Category", b =>
+                {
+                    b.Navigation("SubCategories");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.Product", b =>
+                {
+                    b.Navigation("ProductPriceHistories");
+
+                    b.Navigation("PurchaseItems");
+
+                    b.Navigation("SaleItems");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.SubCategory", b =>
                 {
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Purchase", b =>
+                {
+                    b.Navigation("PurchaseItems");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.PurchaseItem", b =>
+                {
+                    b.Navigation("StockLot");
+
+                    b.Navigation("StockMovements");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Supplier", b =>
+                {
+                    b.Navigation("Purchases");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.Sale", b =>
+                {
+                    b.Navigation("SaleItems");
+
+                    b.Navigation("SaleReturns");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleItem", b =>
+                {
+                    b.Navigation("Allocations");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleItemAllocation", b =>
+                {
+                    b.Navigation("SaleReturnItems");
+
+                    b.Navigation("StockMovements");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleReturn", b =>
+                {
+                    b.Navigation("SaleReturnItems");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleReturnItem", b =>
+                {
+                    b.Navigation("StockMovements");
                 });
 #pragma warning restore 612, 618
         }

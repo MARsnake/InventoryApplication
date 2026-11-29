@@ -1,4 +1,6 @@
-namespace InventoryApplication.Domain.Entities;
+using InventoryApplication.Domain.Entities.Inventory;
+
+namespace InventoryApplication.Domain.Entities.Sales;
 
 public class SaleItemAllocation
 {

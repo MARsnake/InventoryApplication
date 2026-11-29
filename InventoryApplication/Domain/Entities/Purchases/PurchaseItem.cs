@@ -1,4 +1,7 @@
-namespace InventoryApplication.Domain.Entities;
+using InventoryApplication.Domain.Entities.Inventory;
+using InventoryApplication.Domain.Entities.Products;
+
+namespace InventoryApplication.Domain.Entities.Purchases;
 
 public class PurchaseItem
 {

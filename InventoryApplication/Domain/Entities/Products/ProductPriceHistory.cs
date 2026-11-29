@@ -1,4 +1,4 @@
-namespace InventoryApplication.Domain.Entities;
+namespace InventoryApplication.Domain.Entities.Products;
 
 public class ProductPriceHistory
 {

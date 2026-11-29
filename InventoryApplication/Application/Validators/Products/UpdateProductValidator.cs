@@ -25,13 +25,10 @@ public class UpdateProductValidator : AbstractValidator<UpdateProductDto>
             .GreaterThan(0)
             .WithMessage("انتخاب زیردسته‌بندی الزامی است");
 
-        RuleFor(p => p.PurchasePrice)
-            .GreaterThan(0)
-            .WithMessage("قیمت خرید باید بزرگ‌تر از صفر باشد");
-
         RuleFor(p => p.SalePrice)
             .GreaterThan(0)
             .WithMessage("قیمت فروش باید بزرگ‌تر از صفر باشد");
+
         RuleFor(p => p.Unit)
             .IsInEnum()
             .WithMessage("واحد اندازه‌گیری معتبر نیست");
