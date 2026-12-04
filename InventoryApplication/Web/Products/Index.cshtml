@@ -1,0 +1,145 @@
+@page
+@model InventoryApplication.Pages.Products.IndexModel
+@{
+    ViewData["Title"] = "مدیریت کالاها";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">مدیریت کالاها</h4>
+    <a asp-page="/Products/Create" class="btn btn-primary btn-sm">+ ثبت کالای جدید</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+@if (TempData["ErrorMessage"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <input asp-for="SearchTerm" class="form-control form-control-sm" placeholder="جستجو بر اساس نام یا SKU..." />
+            </div>
+            <div class="col-md-2">
+                <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select form-select-sm" id="prodCatFilter">
+                    <option value="">همه دسته‌ها</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select asp-for="SubCategoryId" class="form-select form-select-sm" id="prodSubFilter">
+                    <option value="">همه زیردسته‌ها</option>
+                    @foreach (var sub in Model.SubCategoryOptions)
+                    {
+                        <option value="@sub.Id" data-category-id="@sub.CategoryId" selected="@(Model.SubCategoryId == sub.Id)">@sub.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select asp-for="IsActive" class="form-select form-select-sm">
+                    <option value="">همه وضعیت‌ها</option>
+                    <option value="true">فقط فعال</option>
+                    <option value="false">فقط غیرفعال</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-secondary btn-sm w-100">فیلتر</button>
+                <a asp-page="/Products/Index" class="btn btn-outline-secondary btn-sm">پاک</a>
+            </div>
+        </form>
+
+        @if (Model.Products.Count == 0)
+        {
+            <div class="alert alert-info mb-0">هیچ کالایی یافت نشد.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>نام کالا</th>
+                            <th>SKU</th>
+                            <th>دسته‌بندی</th>
+                            <th>قیمت فروش</th>
+                            <th>موجودی کل</th>
+                            <th>وضعیت</th>
+                            <th class="text-end">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.Products)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@p.ProductName</td>
+                                <td class="text-muted">@p.Sku</td>
+                                <td>@p.CategoryName / @p.SubCategoryName</td>
+                                <td>@p.SalePrice.ToString("N0")</td>
+                                <td>@p.Quantity @p.UnitDisplayName</td>
+                                <td>
+                                    @if (p.IsActive)
+                                    {
+                                        <span class="badge bg-success">فعال</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">غیرفعال</span>
+                                    }
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a asp-page="/Products/Edit" asp-route-id="@p.Id" class="btn btn-outline-primary btn-sm">ویرایش</a>
+
+                                    @if (p.IsActive)
+                                    {
+                                        <form method="post" asp-page-handler="Deactivate" asp-route-id="@p.Id" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-warning btn-sm">غیرفعال</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" asp-page-handler="Activate" asp-route-id="@p.Id" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-success btn-sm">فعال</button>
+                                        </form>
+                                    }
+
+                                    <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" class="d-inline"
+                                          onsubmit="return confirm('آیا از حذف این محصول مطمئن هستید؟');">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">حذف</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const cat = document.getElementById('prodCatFilter');
+            const sub = document.getElementById('prodSubFilter');
+            const opts = Array.from(sub.querySelectorAll('option[data-category-id]'));
+
+            function filterSubs() {
+                const selectedCat = cat.value;
+                const currentSub = sub.value;
+                opts.forEach(o => {
+                    const show = !selectedCat || o.dataset.categoryId === selectedCat;
+                    o.hidden = !show;
+                    if (!show && o.value === currentSub) {
+                        sub.value = '';
+                    }
+                });
+            }
+
+            cat.addEventListener('change', filterSubs);
+            filterSubs();
+        })();
+    </script>
+}

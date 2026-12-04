@@ -1,0 +1,239 @@
+@page
+@model InventoryApplication.Pages.Products.CreateModel
+@{
+    ViewData["Title"] = "ثبت محصول جدید";
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="row justify-content-center">
+        <div class="col-md-9 col-lg-7">
+            <h2 class="mb-4">ثبت محصول جدید</h2>
+
+            @if (TempData["SuccessMessage"] is string successMessage)
+            {
+                <div class="alert alert-success" role="alert">
+                    @successMessage
+                </div>
+            }
+
+            <form method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="SelectedCategoryId" class="form-label">دسته‌بندی</label>
+                    <select asp-for="SelectedCategoryId" asp-items="Model.CategoryOptions" class="form-select" id="categorySelect">
+                        <option value="">-- انتخاب دسته‌بندی --</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.SubCategoryId" class="form-label">زیردسته‌بندی</label>
+                    <select asp-for="Input.SubCategoryId" class="form-select" id="subCategorySelect">
+                        <option value="">-- ابتدا دسته‌بندی را انتخاب کنید --</option>
+                        @foreach (var sub in Model.SubCategoryOptions)
+                        {
+                            <option value="@sub.Id" data-category-id="@sub.CategoryId">@sub.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Input.SubCategoryId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 position-relative">
+                    <label asp-for="Input.ProductName" class="form-label">نام محصول</label>
+                    <input asp-for="Input.ProductName"
+                           id="productNameInput"
+                           class="form-control"
+                           autocomplete="off"
+                           placeholder="مثلاً قلاب S4" />
+                    <span asp-validation-for="Input.ProductName" class="text-danger"></span>
+
+                    <div id="similarWarningBox" class="alert alert-warning mt-2 d-none" role="alert">
+                        <div class="fw-semibold mb-2" id="similarWarningText"></div>
+                        <div id="similarProductsList" class="list-group"></div>
+                    </div>
+
+                    <div id="selectedProductCard" class="card border-info mt-2 d-none">
+                        <div class="card-header bg-info bg-opacity-10 d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">جزئیات محصول مشابه انتخاب‌شده</span>
+                            <button type="button" class="btn-close btn-sm" id="closeSelectedProductBtn" aria-label="بستن"></button>
+                        </div>
+                        <div class="card-body small" id="selectedProductBody"></div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Unit" class="form-label">واحد اندازه‌گیری</label>
+                    <select asp-for="Input.Unit" asp-items="Model.UnitOptions" class="form-select"></select>
+                    <span asp-validation-for="Input.Unit" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.SalePrice" class="form-label">قیمت فروش اولیه</label>
+                    <input asp-for="Input.SalePrice" type="number" step="0.01" min="0" class="form-control" />
+                    <span asp-validation-for="Input.SalePrice" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Input.Description" class="form-label">توضیحات (اختیاری)</label>
+                    <textarea asp-for="Input.Description" rows="3" class="form-control"></textarea>
+                    <span asp-validation-for="Input.Description" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">ثبت محصول</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const categorySelect = document.getElementById('categorySelect');
+            const subCategorySelect = document.getElementById('subCategorySelect');
+            const productNameInput = document.getElementById('productNameInput');
+            const similarWarningBox = document.getElementById('similarWarningBox');
+            const similarWarningText = document.getElementById('similarWarningText');
+            const similarProductsList = document.getElementById('similarProductsList');
+            const selectedProductCard = document.getElementById('selectedProductCard');
+            const selectedProductBody = document.getElementById('selectedProductBody');
+            const closeSelectedProductBtn = document.getElementById('closeSelectedProductBtn');
+
+            const allSubOptions = Array.from(subCategorySelect.querySelectorAll('option[data-category-id]'));
+            const endpointUrl = '@Url.Page("/Products/Create", "SimilarProducts")';
+            let debounceTimer = null;
+            let activeAbortController = null;
+
+            function filterSubCategories() {
+                const selectedCategory = categorySelect.value;
+                const currentSubValue = subCategorySelect.value;
+
+                allSubOptions.forEach(opt => {
+                    const match = !selectedCategory || opt.dataset.categoryId === selectedCategory;
+                    opt.hidden = !match;
+                    if (!match && opt.value === currentSubValue) {
+                        subCategorySelect.value = '';
+                    }
+                });
+
+                hideSuggestions();
+            }
+
+            function hideSuggestions() {
+                similarWarningBox.classList.add('d-none');
+                similarProductsList.innerHTML = '';
+                selectedProductCard.classList.add('d-none');
+                selectedProductBody.innerHTML = '';
+            }
+
+            function showProductDetails(item) {
+                selectedProductBody.innerHTML = '';
+
+                const rows = [
+                    ['نام محصول', item.productName],
+                    ['کد کالا (SKU)', item.sku],
+                    ['دسته‌بندی', `${item.categoryName} / ${item.subCategoryName}`],
+                    ['قیمت فروش فعلی', Number(item.salePrice).toLocaleString('fa-IR')],
+                    ['واحد اندازه‌گیری', item.unitDisplayName],
+                    ['موجودی کل فعلی', `${item.quantity} ${item.unitDisplayName}`],
+                    ['توضیحات', item.description || '—']
+                ];
+
+                rows.forEach(([label, value]) => {
+                    const div = document.createElement('div');
+                    div.className = 'mb-1';
+                    const strong = document.createElement('strong');
+                    strong.textContent = `${label}: `;
+                    div.appendChild(strong);
+                    div.appendChild(document.createTextNode(value));
+                    selectedProductBody.appendChild(div);
+                });
+
+                selectedProductCard.classList.remove('d-none');
+            }
+
+            function renderSuggestions(items) {
+                if (!items || items.length === 0) {
+                    hideSuggestions();
+                    return;
+                }
+
+                const hasExact = items.some(x => x.isExactMatch);
+                similarWarningBox.classList.toggle('alert-danger', hasExact);
+                similarWarningBox.classList.toggle('alert-warning', !hasExact);
+
+                similarWarningText.textContent = hasExact
+                    ? 'هشدار: محصولی با همین نام دقیق در این زیردسته‌بندی قبلاً ثبت شده است (ثبت تکراری مجاز نیست).'
+                    : 'محصولات مشابهی در این زیردسته‌بندی وجود دارند (برای مشاهده جزئیات کلیک کنید؛ در صورت تفاوت ماهیت می‌توانید محصول جدید را ثبت کنید):';
+
+                similarProductsList.innerHTML = '';
+                items.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+
+                    const left = document.createElement('div');
+                    const title = document.createElement('div');
+                    title.className = 'fw-semibold';
+                    title.textContent = item.productName;
+                    const meta = document.createElement('div');
+                    meta.className = 'text-muted small';
+                    meta.textContent = `کد: ${item.sku} | قیمت فروش: ${Number(item.salePrice).toLocaleString('fa-IR')}`;
+                    left.appendChild(title);
+                    left.appendChild(meta);
+
+                    const badge = document.createElement('span');
+                    badge.className = item.isExactMatch ? 'badge bg-danger' : 'badge bg-secondary';
+                    badge.textContent = item.isExactMatch ? 'نام تکراری' : `موجودی: ${item.quantity} ${item.unitDisplayName}`;
+
+                    btn.appendChild(left);
+                    btn.appendChild(badge);
+                    btn.addEventListener('click', () => showProductDetails(item));
+                    similarProductsList.appendChild(btn);
+                });
+
+                similarWarningBox.classList.remove('d-none');
+            }
+
+            async function fetchSimilarProducts() {
+                const subCategoryId = parseInt(subCategorySelect.value, 10);
+                const term = productNameInput.value.trim();
+
+                if (!subCategoryId || term.length < 2) {
+                    hideSuggestions();
+                    return;
+                }
+
+                if (activeAbortController) {
+                    activeAbortController.abort();
+                }
+                activeAbortController = new AbortController();
+
+                try {
+                    const url = `${endpointUrl}&subCategoryId=${encodeURIComponent(subCategoryId)}&term=${encodeURIComponent(term)}`;
+                    const response = await fetch(url, { signal: activeAbortController.signal });
+                    if (!response.ok) return;
+
+                    const data = await response.json();
+                    renderSuggestions(data);
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        console.error('Similar product search failed:', err);
+                    }
+                }
+            }
+
+            function scheduleSearch() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(fetchSimilarProducts, 350);
+            }
+
+            categorySelect.addEventListener('change', filterSubCategories);
+            subCategorySelect.addEventListener('change', scheduleSearch);
+            productNameInput.addEventListener('input', scheduleSearch);
+            closeSelectedProductBtn.addEventListener('click', () => selectedProductCard.classList.add('d-none'));
+
+            filterSubCategories();
+        })();
+    </script>
+}

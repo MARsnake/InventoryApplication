@@ -1,3 +1,5 @@
+using InventoryApplication.Domain.Entities.Sales;
+
 namespace InventoryApplication.Domain.Entities.CustomersAndCompanies;
 
 public class Customer
@@ -11,4 +13,7 @@ public class Customer
     //fk به company
     public int? CompanyId { get; set; }
     public Company? Company { get; set; }
+
+    // Navigation Property
+    public ICollection<Sale> Sales { get; set; } = new List<Sale>();
 }

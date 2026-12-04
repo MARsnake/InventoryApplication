@@ -1,0 +1,136 @@
+@page "{id:int}"
+@model InventoryApplication.Pages.Products.EditModel
+@{
+    ViewData["Title"] = "ویرایش محصول";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">ویرایش محصول <span class="text-muted fs-6">(@Model.Sku)</span></h4>
+    <a asp-page="/Products/Index" class="btn btn-outline-secondary btn-sm">بازگشت به لیست</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string ok)
+{
+    <div class="alert alert-success">@ok</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    <input asp-for="Input.Id" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="SelectedCategoryId" class="form-label">دسته‌بندی</label>
+                        <select asp-for="SelectedCategoryId" asp-items="Model.CategoryOptions" class="form-select" id="editCategorySelect">
+                            <option value="">-- انتخاب دسته‌بندی --</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.SubCategoryId" class="form-label">زیردسته‌بندی</label>
+                        <select asp-for="Input.SubCategoryId" class="form-select" id="editSubCategorySelect">
+                            <option value="">-- انتخاب زیردسته‌بندی --</option>
+                            @foreach (var sub in Model.SubCategoryOptions)
+                            {
+                                <option value="@sub.Id" data-category-id="@sub.CategoryId" selected="@(Model.Input.SubCategoryId == sub.Id)">@sub.Name</option>
+                            }
+                        </select>
+                        <span asp-validation-for="Input.SubCategoryId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.ProductName" class="form-label">نام محصول</label>
+                        <input asp-for="Input.ProductName" class="form-control" />
+                        <span asp-validation-for="Input.ProductName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Unit" class="form-label">واحد اندازه‌گیری</label>
+                        <select asp-for="Input.Unit" asp-items="Model.UnitOptions" class="form-select"></select>
+                        <span asp-validation-for="Input.Unit" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.SalePrice" class="form-label">قیمت فروش پیشنهادی</label>
+                        <input asp-for="Input.SalePrice" type="number" step="0.01" min="0" class="form-control" />
+                        <div class="form-text">در صورت تغییر قیمت، رکورد جدید در تاریخچه قیمت فروش ثبت می‌شود.</div>
+                        <span asp-validation-for="Input.SalePrice" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Description" class="form-label">توضیحات</label>
+                        <textarea asp-for="Input.Description" rows="3" class="form-control"></textarea>
+                        <span asp-validation-for="Input.Description" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">تاریخچه قیمت فروش</h6>
+            </div>
+            <div class="card-body p-0">
+                @if (Model.PriceHistory.Count == 0)
+                {
+                    <div class="p-3 text-muted small">هنوز سابقه‌ای ثبت نشده است.</div>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>قیمت قبلی</th>
+                                <th>قیمت جدید</th>
+                                <th>تاریخ (UTC)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.PriceHistory)
+                            {
+                                <tr>
+                                    <td>@(h.OldSalePrice.HasValue ? h.OldSalePrice.Value.ToString("N0") : "—")</td>
+                                    <td class="fw-semibold">@h.NewSalePrice.ToString("N0")</td>
+                                    <td class="text-muted">@h.ChangedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const cat = document.getElementById('editCategorySelect');
+            const sub = document.getElementById('editSubCategorySelect');
+            const opts = Array.from(sub.querySelectorAll('option[data-category-id]'));
+
+            function filterSubs() {
+                const selectedCat = cat.value;
+                const currentSub = sub.value;
+                opts.forEach(o => {
+                    const show = !selectedCat || o.dataset.categoryId === selectedCat;
+                    o.hidden = !show;
+                    if (!show && o.value === currentSub) {
+                        sub.value = '';
+                    }
+                });
+            }
+
+            cat.addEventListener('change', filterSubs);
+            filterSubs();
+        })();
+    </script>
+}

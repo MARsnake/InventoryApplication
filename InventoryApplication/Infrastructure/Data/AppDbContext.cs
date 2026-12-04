@@ -1,3 +1,4 @@
+using InventoryApplication.Domain.Entities.Auth;
 using InventoryApplication.Domain.Entities.CustomersAndCompanies;
 using InventoryApplication.Domain.Entities.Inventory;
 using InventoryApplication.Domain.Entities.Products;
@@ -25,6 +26,7 @@ public class AppDbContext : DbContext
     public DbSet<StockMovement> StockMovements { get; set; }
     public DbSet<Customer> Customers { get; set; }
     public DbSet<Company> Companies { get; set; }
+    public DbSet<User> Users { get; set; }
 
     public AppDbContext(DbContextOptions<AppDbContext> options)
         : base(options)
@@ -271,6 +273,16 @@ public class AppDbContext : DbContext
 
             entity.Property(s => s.Description)
                 .HasMaxLength(1000);
+
+            entity.HasOne(s => s.Customer)
+                .WithMany(c => c.Sales)
+                .HasForeignKey(s => s.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(s => s.Company)
+                .WithMany(c => c.Sales)
+                .HasForeignKey(s => s.CompanyId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         // SaleItem
@@ -489,6 +501,30 @@ public class AppDbContext : DbContext
 
             entity.Property(c => c.RegistrationNumber)
                 .HasMaxLength(30);
+        });
+
+        // User
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(u => u.Id);
+
+            entity.Property(u => u.Username)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.HasIndex(u => u.Username)
+                .IsUnique();
+
+            entity.Property(u => u.PasswordHash)
+                .IsRequired()
+                .HasMaxLength(500);
+
+            entity.Property(u => u.FullName)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(u => u.Role)
+                .HasConversion<string>();
         });
     }
 }

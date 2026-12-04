@@ -1,18 +1,24 @@
 using FluentValidation;
+using InventoryApplication.Application.Interfaces.Categories;
+using InventoryApplication.Application.Interfaces.Products;
+using InventoryApplication.Application.Interfaces.SubCategories;
+using InventoryApplication.Application.Services.Categories;
+using InventoryApplication.Application.Services.Products;
+using InventoryApplication.Application.Services.SubCategories;
 using InventoryApplication.Application.Validators.Products;
 
 namespace InventoryApplication.Application.DependencyInjections;
-//فقط چون creat رو تعریف میکنیم مابقی رو خودش پیدا میکنه. این به عنوان Marker عمل میکنه
+
+// فقط چون یک Validator را به عنوان Marker معرفی می‌کنیم، مابقی Validatorهای Assembly به‌صورت خودکار ثبت می‌شوند.
 public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddValidatorsFromAssemblyContaining<CreateProductValidator>();
 
-        // Application services will be registered here as Scoped once implemented:
-        // services.AddScoped<ICategoryService, CategoryService>();
-        // services.AddScoped<ISubCategoryService, SubCategoryService>();
-        // services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<ISubCategoryService, SubCategoryService>();
+        services.AddScoped<IProductService, ProductService>();
 
         return services;
     }

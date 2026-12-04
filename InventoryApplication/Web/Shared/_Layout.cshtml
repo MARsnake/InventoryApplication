@@ -1,47 +1,75 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - InventoryApplication</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] - مدیریت انبار</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/InventoryApplication.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">InventoryApplication</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
+<body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark px-3">
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-outline-light btn-sm"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#mainSidebar"
+                    aria-controls="mainSidebar"
+                    aria-label="باز کردن منو">
+                &#9776; منو
+            </button>
+            <a class="navbar-brand mb-0 h1 fs-6" asp-page="/Index">سیستم انبارداری ابزارآلات</a>
+        </div>
+        <span class="navbar-text small text-light opacity-75">سوپرادمین</span>
+    </nav>
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mainSidebar" aria-labelledby="mainSidebarLabel" style="width: 270px;">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title" id="mainSidebarLabel">بخش‌های سیستم</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="بستن"></button>
+        </div>
+        <div class="offcanvas-body p-2">
+            <div class="small text-muted px-2 mt-1 mb-1">عملیات روزمره</div>
+            <div class="list-group list-group-flush mb-3">
+                <a class="list-group-item list-group-item-action" asp-page="/Index">جستجوی قیمت کالا</a>
+                <span class="list-group-item text-muted d-flex justify-content-between align-items-center">
+                    فروش <span class="badge bg-secondary">به‌زودی</span>
+                </span>
+                <span class="list-group-item text-muted d-flex justify-content-between align-items-center">
+                    فاکتورها <span class="badge bg-secondary">به‌زودی</span>
+                </span>
+                <span class="list-group-item text-muted d-flex justify-content-between align-items-center">
+                    بازگشت کالا <span class="badge bg-secondary">به‌زودی</span>
+                </span>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+            <div class="small text-muted px-2 mb-1">انبار و کالا</div>
+            <div class="list-group list-group-flush mb-3">
+                <span class="list-group-item text-muted d-flex justify-content-between align-items-center">
+                    ورودی جدید انبار <span class="badge bg-secondary">به‌زودی</span>
+                </span>
+                <a class="list-group-item list-group-item-action" asp-page="/Products/Index">مدیریت کالاها</a>
+                <a class="list-group-item list-group-item-action" asp-page="/Products/Create">ثبت کالای جدید</a>
+                <a class="list-group-item list-group-item-action" asp-page="/Categories/Index">دسته‌بندی و زیردسته‌بندی</a>
+            </div>
+
+            <div class="small text-muted px-2 mb-1">طرف‌های حساب</div>
+            <div class="list-group list-group-flush">
+                <span class="list-group-item text-muted d-flex justify-content-between align-items-center">
+                    تأمین‌کنندگان <span class="badge bg-secondary">به‌زودی</span>
+                </span>
+                <span class="list-group-item text-muted d-flex justify-content-between align-items-center">
+                    مشتریان و شرکت‌ها <span class="badge bg-secondary">به‌زودی</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <main role="main">
             @RenderBody()
         </main>
     </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - InventoryApplication - <a asp-area="" asp-page="/Privacy">Privacy</a>
-        </div>
-    </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

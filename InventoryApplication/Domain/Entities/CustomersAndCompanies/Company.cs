@@ -1,3 +1,5 @@
+using InventoryApplication.Domain.Entities.Sales;
+
 namespace InventoryApplication.Domain.Entities.CustomersAndCompanies;
 
 public class Company
@@ -17,4 +19,7 @@ public class Company
 
     public ICollection<Customer> Customers { get; set; }
         = new List<Customer>();
+
+    public ICollection<Sale> Sales { get; set; }
+        = new List<Sale>();
 }

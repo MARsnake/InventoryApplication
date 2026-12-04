@@ -22,6 +22,47 @@ namespace InventoryApplication.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Auth.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
+                    b.ToTable("Users");
+                });
+
             modelBuilder.Entity("InventoryApplication.Domain.Entities.CustomersAndCompanies.Company", b =>
                 {
                     b.Property<int>("Id")
@@ -497,8 +538,14 @@ namespace InventoryApplication.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CompanyId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
@@ -513,6 +560,10 @@ namespace InventoryApplication.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
+
+                    b.HasIndex("CustomerId");
 
                     b.HasIndex("SaleNumber")
                         .IsUnique();
@@ -779,6 +830,23 @@ namespace InventoryApplication.Migrations
                     b.Navigation("Purchase");
                 });
 
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.Sale", b =>
+                {
+                    b.HasOne("InventoryApplication.Domain.Entities.CustomersAndCompanies.Company", "Company")
+                        .WithMany("Sales")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("InventoryApplication.Domain.Entities.CustomersAndCompanies.Customer", "Customer")
+                        .WithMany("Sales")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Company");
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Sales.SaleItem", b =>
                 {
                     b.HasOne("InventoryApplication.Domain.Entities.Products.Product", "Product")
@@ -850,6 +918,13 @@ namespace InventoryApplication.Migrations
             modelBuilder.Entity("InventoryApplication.Domain.Entities.CustomersAndCompanies.Company", b =>
                 {
                     b.Navigation("Customers");
+
+                    b.Navigation("Sales");
+                });
+
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.CustomersAndCompanies.Customer", b =>
+                {
+                    b.Navigation("Sales");
                 });
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Inventory.StockLot", b =>

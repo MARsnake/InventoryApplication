@@ -15,6 +15,7 @@ public class ProductDto
 
     public decimal Quantity { get; set; }
     public UnitType Unit { get; set; }
+    public string UnitDisplayName => Unit.GetName();
 
     public bool IsActive { get; set; }
 
