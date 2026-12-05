@@ -268,10 +268,18 @@ namespace InventoryApplication.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasDefaultValue("");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Categories_NormalizedName");
 
                     b.ToTable("Categories");
                 });
@@ -337,6 +345,10 @@ namespace InventoryApplication.Migrations
 
                     b.HasIndex("SubCategoryId", "IsActive")
                         .HasDatabaseName("IX_Products_SubCategoryId_IsActive");
+
+                    b.HasIndex("SubCategoryId", "NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Products_SubCategoryId_NormalizedName");
 
                     b.ToTable("Products", t =>
                         {
@@ -408,10 +420,18 @@ namespace InventoryApplication.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasDefaultValue("");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId", "Name")
-                        .IsUnique();
+                    b.HasIndex("CategoryId", "NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_SubCategories_CategoryId_NormalizedName");
 
                     b.ToTable("SubCategories");
                 });
@@ -505,7 +525,7 @@ namespace InventoryApplication.Migrations
                         });
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Supplier", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.ISupplier", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -816,13 +836,13 @@ namespace InventoryApplication.Migrations
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Purchase", b =>
                 {
-                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.Supplier", "Supplier")
+                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.ISupplier", "ISupplier")
                         .WithMany("Purchases")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Supplier");
+                    b.Navigation("ISupplier");
                 });
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.PurchaseItem", b =>
@@ -979,7 +999,7 @@ namespace InventoryApplication.Migrations
                     b.Navigation("StockMovements");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Supplier", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.ISupplier", b =>
                 {
                     b.Navigation("Purchases");
                 });

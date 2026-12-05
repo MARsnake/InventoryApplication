@@ -69,6 +69,10 @@ public partial class AppDbContext : DbContext
             entity.HasIndex(p => new { p.SubCategoryId, p.IsActive })
                 .HasDatabaseName("IX_Products_SubCategoryId_IsActive");
 
+            entity.HasIndex(p => new { p.SubCategoryId, p.NormalizedName })
+                .HasDatabaseName("IX_Products_SubCategoryId_NormalizedName")
+                .IsUnique();
+
             entity.Property(p => p.Sku)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -106,10 +110,16 @@ public partial class AppDbContext : DbContext
                 .IsRequired()
                 .HasMaxLength(150);
 
+            entity.Property(c => c.NormalizedName)
+                .IsRequired()
+                .HasMaxLength(150)
+                .HasDefaultValue(string.Empty);
+
             entity.Property(c => c.Description)
                 .HasMaxLength(1000);
 
-            entity.HasIndex(c => c.Name)
+            entity.HasIndex(c => c.NormalizedName)
+                .HasDatabaseName("IX_Categories_NormalizedName")
                 .IsUnique();
         });
 
@@ -122,6 +132,11 @@ public partial class AppDbContext : DbContext
                 .IsRequired()
                 .HasMaxLength(150);
 
+            entity.Property(s => s.NormalizedName)
+                .IsRequired()
+                .HasMaxLength(150)
+                .HasDefaultValue(string.Empty);
+
             entity.Property(s => s.Description)
                 .HasMaxLength(1000);
 
@@ -131,7 +146,8 @@ public partial class AppDbContext : DbContext
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
 
-            entity.HasIndex(s => new { s.CategoryId, s.Name })
+            entity.HasIndex(s => new { s.CategoryId, s.NormalizedName })
+                .HasDatabaseName("IX_SubCategories_CategoryId_NormalizedName")
                 .IsUnique();
         });
 
@@ -156,7 +172,7 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(1000);
         });
 
-        // Supplier
+        // ISupplier
         modelBuilder.Entity<Supplier>(entity =>
         {
             entity.HasKey(s => s.Id);

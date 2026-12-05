@@ -7,6 +7,11 @@ namespace InventoryApplication.Application.Common.Text;
 /// </summary>
 public static class PersianTextNormalizer
 {
+    private const char Tatweel = '\u0640';            // کشیده (ـ)
+    private const char LeftToRightMark = '\u200E';    // کاراکتر جهت‌دهی چپ‌به‌راست
+    private const char RightToLeftMark = '\u200F';    // کاراکتر جهت‌دهی راست‌به‌چپ
+    private const char ZeroWidthNonJoiner = '\u200C'; // نیم‌فاصله
+
     public static string Normalize(string? input)
     {
         if (string.IsNullOrWhiteSpace(input))
@@ -17,10 +22,12 @@ public static class PersianTextNormalizer
 
         foreach (var ch in input)
         {
-            if (ch is '\u0640' or '\u200E' or '\u200F')
+            // حذف کشیده و کاراکترهای جهت‌دهی نامرئی متن
+            if (ch is Tatweel or LeftToRightMark or RightToLeftMark)
                 continue;
 
-            if (ch == '\u200C' || char.IsWhiteSpace(ch))
+            // تبدیل نیم‌فاصله و فاصله‌های مختلف به یک فاصله معمولی
+            if (ch == ZeroWidthNonJoiner || char.IsWhiteSpace(ch))
             {
                 if (!previousWasSpace)
                 {
@@ -33,12 +40,17 @@ public static class PersianTextNormalizer
 
             var normalizedChar = ch switch
             {
-                '\u064A' or '\u0649' => '\u06CC', // ي و ى -> ی
-                '\u0643' => '\u06A9',             // ك -> ک
-                '\u0629' or '\u06C0' => '\u0647', // ة و ۀ -> ه
-                '\u0623' or '\u0625' or '\u0622' => '\u0627', // أ، إ، آ -> ا
-                >= '\u06F0' and <= '\u06F9' => (char)('0' + (ch - '\u06F0')),
-                >= '\u0660' and <= '\u0669' => (char)('0' + (ch - '\u0660')),
+                'ي' or 'ى' => 'ی',          // ی عربی و الف مقصوره به ی فارسی
+                'ك' => 'ک',                 // ک عربی به ک فارسی
+                'ة' or 'ۀ' => 'ه',          // تاء مربوطه و هاء همزه‌دار به ه
+                'أ' or 'إ' or 'آ' => 'ا',   // الف همزه‌دار و آ به ا
+
+                // تبدیل ارقام فارسی به انگلیسی
+                >= '۰' and <= '۹' => (char)('0' + (ch - '۰')),
+
+                // تبدیل ارقام عربی به انگلیسی
+                >= '٠' and <= '٩' => (char)('0' + (ch - '٠')),
+
                 _ => char.ToLowerInvariant(ch)
             };
 
@@ -46,6 +58,7 @@ public static class PersianTextNormalizer
             previousWasSpace = false;
         }
 
+        // حذف فاصله اضافی انتهای متن
         if (builder.Length > 0 && builder[^1] == ' ')
             builder.Length--;
 
@@ -63,8 +76,8 @@ public static class PersianTextNormalizer
         {
             var converted = ch switch
             {
-                >= '\u06F0' and <= '\u06F9' => (char)('0' + (ch - '\u06F0')),
-                >= '\u0660' and <= '\u0669' => (char)('0' + (ch - '\u0660')),
+                >= '۰' and <= '۹' => (char)('0' + (ch - '۰')),
+                >= '٠' and <= '٩' => (char)('0' + (ch - '٠')),
                 _ => ch
             };
 

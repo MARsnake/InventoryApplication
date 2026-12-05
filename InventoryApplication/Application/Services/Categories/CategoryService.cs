@@ -1,4 +1,5 @@
 using FluentValidation;
+using InventoryApplication.Application.Common.Text;
 using InventoryApplication.Application.DTOs.Categories;
 using InventoryApplication.Application.DTOs.SubCategories;
 using InventoryApplication.Application.Exceptions;
@@ -30,11 +31,11 @@ public class CategoryService : ICategoryService
         await _createValidator.ValidateAndThrowAsync(dto);
 
         var name = dto.Name.Trim();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
-        var normalizedName = name.ToLower();
 
         var exists = await _context.Categories
-            .AnyAsync(c => c.Name.ToLower() == normalizedName);
+            .AnyAsync(c => c.NormalizedName == normalizedName);
 
         if (exists)
             throw new BusinessRuleException("دسته‌بندی با این نام قبلاً ثبت شده است.");
@@ -42,6 +43,7 @@ public class CategoryService : ICategoryService
         var category = new Category
         {
             Name = name,
+            NormalizedName = normalizedName,
             Description = description,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
@@ -68,10 +70,14 @@ public class CategoryService : ICategoryService
         };
     }
 
-    public async Task<List<CategoryDto>> GetAllAsync()
+    public async Task<List<CategoryDto>> GetAllAsync(bool? isActive = null)
     {
-        return await _context.Categories
-            .AsNoTracking()
+        var query = _context.Categories.AsNoTracking();
+
+        if (isActive.HasValue)
+            query = query.Where(c => c.IsActive == isActive.Value);
+
+        return await query
             .OrderBy(c => c.Name)
             .Select(c => new CategoryDto
             {
@@ -127,16 +133,17 @@ public class CategoryService : ICategoryService
             throw new NotFoundException("دسته‌بندی", dto.Id);
 
         var name = dto.Name.Trim();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
-        var normalizedName = name.ToLower();
 
         var exists = await _context.Categories
-            .AnyAsync(c => c.Id != dto.Id && c.Name.ToLower() == normalizedName);
+            .AnyAsync(c => c.Id != dto.Id && c.NormalizedName == normalizedName);
 
         if (exists)
             throw new BusinessRuleException("دسته‌بندی دیگری با این نام ثبت شده است.");
 
         category.Name = name;
+        category.NormalizedName = normalizedName;
         category.Description = description;
 
         try
@@ -151,6 +158,36 @@ public class CategoryService : ICategoryService
         return (await GetByIdAsync(category.Id))!;
     }
 
+    public async Task ActivateAsync(int categoryId)
+    {
+        var category = await _context.Categories
+            .FirstOrDefaultAsync(c => c.Id == categoryId);
+
+        if (category is null)
+            throw new NotFoundException("دسته‌بندی", categoryId);
+
+        if (category.IsActive)
+            return;
+
+        category.IsActive = true;
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeactivateAsync(int categoryId)
+    {
+        var category = await _context.Categories
+            .FirstOrDefaultAsync(c => c.Id == categoryId);
+
+        if (category is null)
+            throw new NotFoundException("دسته‌بندی", categoryId);
+
+        if (!category.IsActive)
+            return;
+
+        category.IsActive = false;
+        await _context.SaveChangesAsync();
+    }
+
     public async Task DeleteAsync(int categoryId)
     {
         var category = await _context.Categories
@@ -163,7 +200,7 @@ public class CategoryService : ICategoryService
             .AnyAsync(s => s.CategoryId == categoryId);
 
         if (hasSubCategories)
-            throw new BusinessRuleException("این دسته‌بندی دارای زیردسته‌بندی است و قابل حذف نیست.");
+            throw new BusinessRuleException("این دسته‌بندی دارای زیردسته‌بندی است و قابل حذف نیست. می‌توانید آن را غیرفعال کنید.");
 
         _context.Categories.Remove(category);
 

@@ -1,4 +1,5 @@
 using FluentValidation;
+using InventoryApplication.Application.Common.Text;
 using InventoryApplication.Application.DTOs.Categories;
 using InventoryApplication.Application.DTOs.SubCategories;
 using InventoryApplication.Application.Exceptions;
@@ -40,11 +41,11 @@ public class SubCategoryService : ISubCategoryService
             throw new BusinessRuleException("امکان ثبت زیردسته‌بندی در دسته‌بندی غیرفعال وجود ندارد.");
 
         var name = dto.Name.Trim();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
-        var normalizedName = name.ToLower();
 
         var exists = await _context.SubCategories
-            .AnyAsync(s => s.CategoryId == dto.CategoryId && s.Name.ToLower() == normalizedName);
+            .AnyAsync(s => s.CategoryId == dto.CategoryId && s.NormalizedName == normalizedName);
 
         if (exists)
             throw new BusinessRuleException("زیردسته‌بندی با این نام در این دسته‌بندی قبلاً ثبت شده است.");
@@ -52,6 +53,7 @@ public class SubCategoryService : ISubCategoryService
         var subCategory = new SubCategory
         {
             Name = name,
+            NormalizedName = normalizedName,
             Description = description,
             CategoryId = dto.CategoryId,
             IsActive = true,
@@ -88,12 +90,15 @@ public class SubCategoryService : ISubCategoryService
         };
     }
 
-    public async Task<List<SubCategoryDto>> GetAllAsync(int? categoryId = null)
+    public async Task<List<SubCategoryDto>> GetAllAsync(int? categoryId = null, bool? isActive = null)
     {
         var query = _context.SubCategories.AsNoTracking();
 
         if (categoryId.HasValue)
             query = query.Where(s => s.CategoryId == categoryId.Value);
+
+        if (isActive.HasValue)
+            query = query.Where(s => s.IsActive == isActive.Value);
 
         return await query
             .OrderBy(s => s.Category.Name)
@@ -156,16 +161,17 @@ public class SubCategoryService : ISubCategoryService
             throw new BusinessRuleException("امکان انتقال زیردسته‌بندی به دسته‌بندی غیرفعال وجود ندارد.");
 
         var name = dto.Name.Trim();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
-        var normalizedName = name.ToLower();
 
         var exists = await _context.SubCategories
-            .AnyAsync(s => s.Id != dto.Id && s.CategoryId == dto.CategoryId && s.Name.ToLower() == normalizedName);
+            .AnyAsync(s => s.Id != dto.Id && s.CategoryId == dto.CategoryId && s.NormalizedName == normalizedName);
 
         if (exists)
             throw new BusinessRuleException("زیردسته‌بندی دیگری با این نام در این دسته‌بندی ثبت شده است.");
 
         subCategory.Name = name;
+        subCategory.NormalizedName = normalizedName;
         subCategory.Description = description;
         subCategory.CategoryId = dto.CategoryId;
 
@@ -181,6 +187,44 @@ public class SubCategoryService : ISubCategoryService
         return (await GetByIdAsync(subCategory.Id))!;
     }
 
+    public async Task ActivateAsync(int subCategoryId)
+    {
+        var subCategory = await _context.SubCategories
+            .FirstOrDefaultAsync(s => s.Id == subCategoryId);
+
+        if (subCategory is null)
+            throw new NotFoundException("زیردسته‌بندی", subCategoryId);
+
+        if (subCategory.IsActive)
+            return;
+
+        var categoryIsActive = await _context.Categories
+            .Where(c => c.Id == subCategory.CategoryId)
+            .Select(c => c.IsActive)
+            .FirstAsync();
+
+        if (!categoryIsActive)
+            throw new BusinessRuleException("امکان فعال‌سازی زیردسته‌بندی در حالی که دسته‌بندی والد آن غیرفعال است وجود ندارد.");
+
+        subCategory.IsActive = true;
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeactivateAsync(int subCategoryId)
+    {
+        var subCategory = await _context.SubCategories
+            .FirstOrDefaultAsync(s => s.Id == subCategoryId);
+
+        if (subCategory is null)
+            throw new NotFoundException("زیردسته‌بندی", subCategoryId);
+
+        if (!subCategory.IsActive)
+            return;
+
+        subCategory.IsActive = false;
+        await _context.SaveChangesAsync();
+    }
+
     public async Task DeleteAsync(int subCategoryId)
     {
         var subCategory = await _context.SubCategories
@@ -193,7 +237,7 @@ public class SubCategoryService : ISubCategoryService
             .AnyAsync(p => p.SubCategoryId == subCategoryId);
 
         if (hasProducts)
-            throw new BusinessRuleException("این زیردسته‌بندی دارای محصول است و قابل حذف نیست.");
+            throw new BusinessRuleException("این زیردسته‌بندی دارای محصول است و قابل حذف نیست. می‌توانید آن را غیرفعال کنید.");
 
         _context.SubCategories.Remove(subCategory);
 

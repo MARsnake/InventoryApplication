@@ -8,19 +8,19 @@ public partial class AppDbContext
 {
     public override int SaveChanges()
     {
-        UpdateProductNormalizedNames();
+        UpdateNormalizedNames();
         return base.SaveChanges();
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        UpdateProductNormalizedNames();
+        UpdateNormalizedNames();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        UpdateProductNormalizedNames();
+        UpdateNormalizedNames();
         return base.SaveChangesAsync(cancellationToken);
     }
 
@@ -28,26 +28,57 @@ public partial class AppDbContext
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default)
     {
-        UpdateProductNormalizedNames();
+        UpdateNormalizedNames();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
-    private void UpdateProductNormalizedNames()
+    private void UpdateNormalizedNames()
     {
         foreach (var entry in ChangeTracker.Entries<Product>())
         {
             if (entry.State == EntityState.Added)
             {
                 entry.Entity.NormalizedName = PersianTextNormalizer.Normalize(entry.Entity.Name);
-                continue;
             }
-
-            if (entry.State == EntityState.Modified)
+            else if (entry.State == EntityState.Modified)
             {
-                var nameProperty = entry.Property(p => p.Name);
+                var nameProp = entry.Property(p => p.Name);
+                if (nameProp.IsModified &&
+                    !string.Equals(nameProp.OriginalValue, nameProp.CurrentValue, StringComparison.Ordinal))
+                {
+                    entry.Entity.NormalizedName = PersianTextNormalizer.Normalize(entry.Entity.Name);
+                }
+            }
+        }
 
-                if (nameProperty.IsModified &&
-                    !string.Equals(nameProperty.OriginalValue, nameProperty.CurrentValue, StringComparison.Ordinal))
+        foreach (var entry in ChangeTracker.Entries<Category>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.NormalizedName = PersianTextNormalizer.Normalize(entry.Entity.Name);
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                var nameProp = entry.Property(c => c.Name);
+                if (nameProp.IsModified &&
+                    !string.Equals(nameProp.OriginalValue, nameProp.CurrentValue, StringComparison.Ordinal))
+                {
+                    entry.Entity.NormalizedName = PersianTextNormalizer.Normalize(entry.Entity.Name);
+                }
+            }
+        }
+
+        foreach (var entry in ChangeTracker.Entries<SubCategory>())
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.NormalizedName = PersianTextNormalizer.Normalize(entry.Entity.Name);
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                var nameProp = entry.Property(s => s.Name);
+                if (nameProp.IsModified &&
+                    !string.Equals(nameProp.OriginalValue, nameProp.CurrentValue, StringComparison.Ordinal))
                 {
                     entry.Entity.NormalizedName = PersianTextNormalizer.Normalize(entry.Entity.Name);
                 }
