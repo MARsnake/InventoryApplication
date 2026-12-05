@@ -1,0 +1,476 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="InventoryERD" name="InventoryApplication ERD">
+    <mxGraphModel dx="1800" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2100" pageHeight="1550" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="Categories" value="Categories" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="60" width="260" height="156" as="geometry" />
+        </mxCell>
+        <mxCell id="Categories_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Categories">
+          <mxGeometry y="30" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Categories_f1" value="UQ  Name : varchar(150)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Categories">
+          <mxGeometry y="54" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Categories_f2" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Categories">
+          <mxGeometry y="78" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Categories_f3" value="    IsActive : bool" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Categories">
+          <mxGeometry y="102" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Categories_f4" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Categories">
+          <mxGeometry y="126" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SubCategories" value="SubCategories" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="370" y="60" width="270" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="SubCategories_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="SubCategories">
+          <mxGeometry y="30" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SubCategories_f1" value="FK  CategoryId : int [UQ+Name]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SubCategories">
+          <mxGeometry y="54" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SubCategories_f2" value="UQ  Name : varchar(150)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SubCategories">
+          <mxGeometry y="78" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SubCategories_f3" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SubCategories">
+          <mxGeometry y="102" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SubCategories_f4" value="    IsActive : bool" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SubCategories">
+          <mxGeometry y="126" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SubCategories_f5" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SubCategories">
+          <mxGeometry y="150" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products" value="Products" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="720" y="40" width="290" height="276" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f1" value="FK  SubCategoryId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f2" value="    Name : varchar(200)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f3" value="UQ  Sku : varchar(50)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f4" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f5" value="    SalePrice : decimal(18,2) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f6" value="    Unit : UnitType (string)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="174" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f7" value="    IsActive : bool" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="198" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f8" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="222" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Products_f9" value="    UpdatedAt : timestamptz?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Products">
+          <mxGeometry y="246" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ProductPriceHistories" value="ProductPriceHistories" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="60" width="290" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="ProductPriceHistories_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="ProductPriceHistories">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ProductPriceHistories_f1" value="FK  ProductId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="ProductPriceHistories">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ProductPriceHistories_f2" value="    OldSalePrice : decimal(18,2)? [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="ProductPriceHistories">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ProductPriceHistories_f3" value="    NewSalePrice : decimal(18,2) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="ProductPriceHistories">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ProductPriceHistories_f4" value="    ChangedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="ProductPriceHistories">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="ProductPriceHistories_f5" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="ProductPriceHistories">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Users" value="Users (Auth)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="60" width="270" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="Users_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Users">
+          <mxGeometry y="30" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Users_f1" value="UQ  Username : varchar(100)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Users">
+          <mxGeometry y="54" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Users_f2" value="    PasswordHash : varchar(500)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Users">
+          <mxGeometry y="78" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Users_f3" value="    FullName : varchar(150)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Users">
+          <mxGeometry y="102" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Users_f4" value="    Role : UserRole (string)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Users">
+          <mxGeometry y="126" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Users_f5" value="    IsActive : bool" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Users">
+          <mxGeometry y="150" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Users_f6" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Users">
+          <mxGeometry y="174" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers" value="Suppliers" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="420" width="260" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="30" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f1" value="    Name : varchar(150)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="54" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f2" value="    Phone : varchar(20)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="78" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f3" value="    Address : varchar(500)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="102" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f4" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="126" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f5" value="    IsActive : bool" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="150" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f6" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="174" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Suppliers_f7" value="    UpdatedAt : timestamptz?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Suppliers">
+          <mxGeometry y="198" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases" value="Purchases" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="370" y="420" width="270" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="30" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f1" value="FK  SupplierId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="54" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f2" value="UQ  PurchaseNumber : varchar(50)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="78" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f3" value="    PurchaseDate : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="102" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f4" value="    Status : PurchaseStatus (string)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="126" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f5" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="150" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f6" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="174" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Purchases_f7" value="    UpdatedAt : timestamptz?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Purchases">
+          <mxGeometry y="198" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems" value="PurchaseItems" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="720" y="420" width="290" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="PurchaseItems">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems_f1" value="FK  PurchaseId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="PurchaseItems">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems_f2" value="FK  ProductId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="PurchaseItems">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems_f3" value="    Quantity : decimal(18,3) [&gt;0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="PurchaseItems">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems_f4" value="    PurchasePrice : decimal(18,2) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="PurchaseItems">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems_f5" value="    SuggestedSalePrice : decimal(18,2) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="PurchaseItems">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="PurchaseItems_f6" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="PurchaseItems">
+          <mxGeometry y="174" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots" value="StockLots" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="420" width="290" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="StockLots">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots_f1" value="FK,UQ PurchaseItemId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockLots">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots_f2" value="    InitialQuantity : decimal(18,3) [&gt;0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockLots">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots_f3" value="    RemainingQuantity : decimal(18,3) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockLots">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots_f4" value="    PurchasePrice : decimal(18,2) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockLots">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots_f5" value="    SuggestedSalePrice : decimal(18,2) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockLots">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockLots_f6" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockLots">
+          <mxGeometry y="174" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements" value="StockMovements" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="420" width="310" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="30" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f1" value="FK  StockLotId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="54" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f2" value="    MovementType : StockMovementType" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="78" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f3" value="    Quantity : decimal(18,3) [&gt;0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="102" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f4" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="126" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f5" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="150" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f6" value="FK? PurchaseItemId : int?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="174" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f7" value="FK? SaleItemAllocationId : int?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="198" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="StockMovements_f8" value="FK? SaleReturnItemId : int?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="StockMovements">
+          <mxGeometry y="222" width="310" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies" value="Companies" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#b0e3e6;strokeColor=#0e8088;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="820" width="260" height="252" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="30" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f1" value="    Name : varchar(150)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="54" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f2" value="    PhoneNumber : varchar(20)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="78" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f3" value="    Email : varchar(150)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="102" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f4" value="    Website : varchar(200)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="126" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f5" value="    Address : varchar(500)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="150" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f6" value="    NationalId : varchar(20)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="174" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f7" value="    EconomicCode : varchar(20)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="198" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Companies_f8" value="    RegistrationNumber : varchar(30)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Companies">
+          <mxGeometry y="222" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Customers" value="Customers" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#b0e3e6;strokeColor=#0e8088;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="370" y="820" width="270" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="Customers_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Customers">
+          <mxGeometry y="30" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Customers_f1" value="FK? CompanyId : int?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Customers">
+          <mxGeometry y="54" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Customers_f2" value="    Name : varchar(150)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Customers">
+          <mxGeometry y="78" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Customers_f3" value="    PhoneNumber : varchar(20)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Customers">
+          <mxGeometry y="102" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Customers_f4" value="    Email : varchar(150)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Customers">
+          <mxGeometry y="126" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Customers_f5" value="    Address : varchar(500)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Customers">
+          <mxGeometry y="150" width="270" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales" value="Sales" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="720" y="820" width="290" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="Sales">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales_f1" value="UQ  SaleNumber : varchar(50)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Sales">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales_f2" value="    SaleDate : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Sales">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales_f3" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Sales">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales_f4" value="    CreatedAt : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Sales">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales_f5" value="FK? CustomerId : int?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Sales">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="Sales_f6" value="FK? CompanyId : int?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="Sales">
+          <mxGeometry y="174" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems" value="SaleItems" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="820" width="290" height="204" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="SaleItems">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems_f1" value="FK  SaleId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItems">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems_f2" value="FK  ProductId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItems">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems_f3" value="    Quantity : decimal(18,3) [&gt;0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItems">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems_f4" value="    SuggestedSalePrice : decimal(18,2)? [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItems">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems_f5" value="    ActualSalePrice : decimal(18,2) [&gt;=0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItems">
+          <mxGeometry y="150" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItems_f6" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItems">
+          <mxGeometry y="174" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItemAllocations" value="SaleItemAllocations" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="840" width="290" height="132" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItemAllocations_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="SaleItemAllocations">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItemAllocations_f1" value="FK  SaleItemId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItemAllocations">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItemAllocations_f2" value="FK  StockLotId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItemAllocations">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleItemAllocations_f3" value="    Quantity : decimal(18,3) [&gt;0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleItemAllocations">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturns" value="SaleReturns" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="720" y="1170" width="290" height="156" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturns_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="SaleReturns">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturns_f1" value="FK  SaleId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturns">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturns_f2" value="UQ  ReturnNumber : varchar(50)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturns">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturns_f3" value="    ReturnDate : timestamptz" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturns">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturns_f4" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturns">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturnItems" value="SaleReturnItems" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1100" y="1170" width="290" height="156" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturnItems_f0" value="PK  Id : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fontFamily=Consolas;" vertex="1" parent="SaleReturnItems">
+          <mxGeometry y="30" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturnItems_f1" value="FK  SaleReturnId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturnItems">
+          <mxGeometry y="54" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturnItems_f2" value="FK  SaleItemAllocationId : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturnItems">
+          <mxGeometry y="78" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturnItems_f3" value="    Quantity : decimal(18,3) [&gt;0]" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturnItems">
+          <mxGeometry y="102" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="SaleReturnItems_f4" value="    Description : varchar(1000)?" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;fontSize=11;fontStyle=0;fontFamily=Consolas;" vertex="1" parent="SaleReturnItems">
+          <mxGeometry y="126" width="290" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cat_sub" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Categories" target="SubCategories">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sub_prod" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="SubCategories" target="Products">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_hist" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Products" target="ProductPriceHistories">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sup_pur" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Suppliers" target="Purchases">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pur_pi" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Purchases" target="PurchaseItems">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_pi" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Products" target="PurchaseItems">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pi_lot" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERzeroToOne;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="PurchaseItems" target="StockLots">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lot_mov" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="StockLots" target="StockMovements">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pi_mov" value="0..1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 4;strokeColor=#888888;" edge="1" parent="1" source="PurchaseItems" target="StockMovements">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_comp_cust" value="0..1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 4;strokeColor=#888888;" edge="1" parent="1" source="Companies" target="Customers">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cust_sale" value="0..1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 4;strokeColor=#888888;" edge="1" parent="1" source="Customers" target="Sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_comp_sale" value="0..1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 4;strokeColor=#888888;" edge="1" parent="1" source="Companies" target="Sales">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sale_si" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Sales" target="SaleItems">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod_si" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Products" target="SaleItems">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_si_alloc" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="SaleItems" target="SaleItemAllocations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_lot_alloc" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="StockLots" target="SaleItemAllocations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_alloc_mov" value="0..1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 4;strokeColor=#888888;" edge="1" parent="1" source="SaleItemAllocations" target="StockMovements">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sale_ret" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="Sales" target="SaleReturns">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ret_ri" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="SaleReturns" target="SaleReturnItems">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_alloc_ri" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERmandOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;strokeColor=#333333;" edge="1" parent="1" source="SaleItemAllocations" target="SaleReturnItems">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ri_mov" value="0..1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;startArrow=ERzeroToOne;startFill=0;endArrow=ERmany;endFill=0;strokeWidth=1.5;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;dashPattern=6 4;strokeColor=#888888;" edge="1" parent="1" source="SaleReturnItems" target="StockMovements">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="&lt;b&gt;InventoryApplication ERD Legend (17 Tables / 21 Relationships)&lt;/b&gt;&lt;br/&gt;• Solid line: Required FK (DeleteBehavior.Restrict)&lt;br/&gt;• Dashed line: Optional FK (Nullable, DeleteBehavior.Restrict)&lt;br/&gt;• Blue: Products | Green: Purchases | Yellow: Inventory&lt;br/&gt;• Purple: Sales &amp;amp; Returns | Teal: Customers &amp;amp; Companies | Gray: Auth&lt;br/&gt;• Total Stock = SUM(StockLots.RemainingQuantity) via PurchaseItems" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=10;fillColor=#fafafa;strokeColor=#cccccc;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1180" width="600" height="145" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

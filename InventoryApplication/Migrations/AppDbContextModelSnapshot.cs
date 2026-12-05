@@ -20,6 +20,7 @@ namespace InventoryApplication.Migrations
                 .HasAnnotation("ProductVersion", "10.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Auth.User", b =>
@@ -298,6 +299,12 @@ namespace InventoryApplication.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
+
                     b.Property<decimal>("SalePrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
@@ -319,10 +326,17 @@ namespace InventoryApplication.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NormalizedName")
+                        .HasDatabaseName("IX_Products_NormalizedName_Trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("NormalizedName"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("NormalizedName"), new[] { "gin_trgm_ops" });
+
                     b.HasIndex("Sku")
                         .IsUnique();
 
-                    b.HasIndex("SubCategoryId");
+                    b.HasIndex("SubCategoryId", "IsActive")
+                        .HasDatabaseName("IX_Products_SubCategoryId_IsActive");
 
                     b.ToTable("Products", t =>
                         {

@@ -1,5 +1,6 @@
 using InventoryApplication.Application.DependencyInjections;
 using InventoryApplication.Infrastructure.Data;
+using InventoryApplication.Infrastructure.Data.Backfills;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +13,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     ));
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var backfill = scope.ServiceProvider.GetRequiredService<ProductNormalizedNameBackfillService>();
+    await backfill.BackfillAsync();
+}
 
 app.UseAuthorization();
 

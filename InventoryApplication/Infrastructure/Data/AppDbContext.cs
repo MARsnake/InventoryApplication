@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InventoryApplication.Infrastructure.Data;
 
-public class AppDbContext : DbContext
+public partial class AppDbContext : DbContext
 {
     public DbSet<Product> Products { get; set; }
     public DbSet<Category> Categories { get; set; }
@@ -37,6 +37,8 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.HasPostgresExtension("pg_trgm");
+
         // Product
         modelBuilder.Entity<Product>(entity =>
         {
@@ -54,6 +56,18 @@ public class AppDbContext : DbContext
             entity.Property(p => p.Name)
                 .IsRequired()
                 .HasMaxLength(200);
+
+            entity.Property(p => p.NormalizedName)
+                .IsRequired()
+                .HasDefaultValue(string.Empty);
+
+            entity.HasIndex(p => p.NormalizedName)
+                .HasDatabaseName("IX_Products_NormalizedName_Trgm")
+                .HasMethod("gin")
+                .HasOperators("gin_trgm_ops");
+
+            entity.HasIndex(p => new { p.SubCategoryId, p.IsActive })
+                .HasDatabaseName("IX_Products_SubCategoryId_IsActive");
 
             entity.Property(p => p.Sku)
                 .IsRequired()

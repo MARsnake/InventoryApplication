@@ -1,29 +1,35 @@
 using FluentValidation;
+using InventoryApplication.Application.Common.Text;
 using InventoryApplication.Application.DTOs.Products;
 using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Products;
 using InventoryApplication.Domain.Entities.Products;
-using InventoryApplication.Domain.Entities.Sales;
 using InventoryApplication.Domain.Enum;
 using InventoryApplication.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace InventoryApplication.Application.Services.Products;
 
 public class ProductService : IProductService
 {
+    private const int MaxSearchTokens = 5;
+
     private readonly AppDbContext _context;
     private readonly IValidator<CreateProductDto> _createValidator;
     private readonly IValidator<UpdateProductDto> _updateValidator;
+    private readonly ILogger<ProductService> _logger;
 
     public ProductService(
         AppDbContext context,
         IValidator<CreateProductDto> createValidator,
-        IValidator<UpdateProductDto> updateValidator)
+        IValidator<UpdateProductDto> updateValidator,
+        ILogger<ProductService> logger)
     {
         _context = context;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
+        _logger = logger;
     }
 
     public async Task<ProductDto> CreateAsync(CreateProductDto dto)
@@ -31,6 +37,7 @@ public class ProductService : IProductService
         await _createValidator.ValidateAndThrowAsync(dto);
 
         var name = dto.ProductName.Trim();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var description = string.IsNullOrWhiteSpace(dto.Description)
             ? null
             : dto.Description.Trim();
@@ -49,9 +56,8 @@ public class ProductService : IProductService
         if (!subCategory.Category.IsActive)
             throw new BusinessRuleException("امکان ثبت محصول در دسته‌بندی غیرفعال وجود ندارد.");
 
-        var normalizedName = name.ToLower();
         var duplicateExists = await _context.Products
-            .AnyAsync(p => p.SubCategoryId == dto.SubCategoryId && p.Name.ToLower() == normalizedName);
+            .AnyAsync(p => p.SubCategoryId == dto.SubCategoryId && p.NormalizedName == normalizedName);
 
         if (duplicateExists)
             throw new BusinessRuleException("محصولی با این نام در این زیردسته‌بندی قبلاً ثبت شده است.");
@@ -62,6 +68,7 @@ public class ProductService : IProductService
         var product = new Product
         {
             Name = name,
+            NormalizedName = normalizedName,
             Sku = sku,
             Description = description,
             SalePrice = dto.SalePrice,
@@ -140,8 +147,7 @@ public class ProductService : IProductService
                 SubCategoryName = p.SubCategory.Name,
                 CategoryId = p.SubCategory.CategoryId,
                 CategoryName = p.SubCategory.Category.Name
-            }
-            )
+            })
             .ToListAsync();
     }
 
@@ -177,6 +183,7 @@ public class ProductService : IProductService
         await _updateValidator.ValidateAndThrowAsync(dto);
 
         var name = dto.ProductName.Trim();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var description = string.IsNullOrWhiteSpace(dto.Description)
             ? null
             : dto.Description.Trim();
@@ -201,11 +208,10 @@ public class ProductService : IProductService
         if (!subCategory.Category.IsActive)
             throw new BusinessRuleException("امکان انتقال محصول به دسته‌بندی غیرفعال وجود ندارد.");
 
-        var normalizedName = name.ToLower();
         var duplicateExists = await _context.Products
             .AnyAsync(p => p.Id != dto.Id
                 && p.SubCategoryId == dto.SubCategoryId
-                && p.Name.ToLower() == normalizedName);
+                && p.NormalizedName == normalizedName);
 
         if (duplicateExists)
             throw new BusinessRuleException("محصول دیگری با این نام در این زیردسته‌بندی ثبت شده است.");
@@ -348,21 +354,27 @@ public class ProductService : IProductService
         int maxResults = 10,
         CancellationToken cancellationToken = default)
     {
-        if (subCategoryId <= 0 || string.IsNullOrWhiteSpace(searchTerm))
+        if (subCategoryId <= 0)
             return [];
 
-        var trimmed = searchTerm.Trim();
-        if (trimmed.Length < 2)
+        var normalized = PersianTextNormalizer.Normalize(searchTerm);
+        if (normalized.Length < 2)
             return [];
 
         var take = Math.Clamp(maxResults, 1, 20);
-        var normalizedExact = trimmed.ToLower();
-        var startsWithPattern = $"{EscapeLikePattern(trimmed)}%";
+        var startsWithPattern = $"{LikeHelper.EscapeLikePattern(normalized)}%";
 
-        var tokens = trimmed
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Take(5)
-            .ToArray();
+        var allTokens = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (allTokens.Length > MaxSearchTokens)
+        {
+            _logger.LogDebug(
+                "عبارت جستجوی محصولات مشابه دارای {TokenCount} کلمه بود و به {MaxTokens} کلمه اول محدود شد. SubCategoryId={SubCategoryId}",
+                allTokens.Length,
+                MaxSearchTokens,
+                subCategoryId);
+        }
+
+        var tokens = allTokens.Take(MaxSearchTokens).ToArray();
 
         var query = _context.Products
             .AsNoTracking()
@@ -370,14 +382,20 @@ public class ProductService : IProductService
 
         foreach (var token in tokens)
         {
-            var tokenPattern = $"%{EscapeLikePattern(token)}%";
-            query = query.Where(p => EF.Functions.ILike(p.Name, tokenPattern, @"\"));
+            var tokenPattern = $"%{LikeHelper.EscapeLikePattern(token)}%";
+            query = query.Where(p => EF.Functions.ILike(
+                p.NormalizedName,
+                tokenPattern,
+                LikeHelper.EscapeCharacter));
         }
 
         return await query
-            .OrderByDescending(p => p.Name.ToLower() == normalizedExact)
-            .ThenByDescending(p => EF.Functions.ILike(p.Name, startsWithPattern, @"\"))
-            .ThenBy(p => p.Name)
+            .OrderByDescending(p => p.NormalizedName == normalized)
+            .ThenByDescending(p => EF.Functions.ILike(
+                p.NormalizedName,
+                startsWithPattern,
+                LikeHelper.EscapeCharacter))
+            .ThenBy(p => p.NormalizedName)
             .Take(take)
             .Select(p => new SimilarProductSuggestionDto
             {
@@ -393,7 +411,7 @@ public class ProductService : IProductService
                 SubCategoryId = p.SubCategoryId,
                 SubCategoryName = p.SubCategory.Name,
                 CategoryName = p.SubCategory.Category.Name,
-                IsExactMatch = p.Name.ToLower() == normalizedExact
+                IsExactMatch = p.NormalizedName == normalized
             })
             .ToListAsync(cancellationToken);
     }
@@ -416,19 +434,20 @@ public class ProductService : IProductService
         if (subCategoryId.HasValue)
             query = query.Where(p => p.SubCategoryId == subCategoryId.Value);
 
-        if (!string.IsNullOrWhiteSpace(searchTerm))
+        var normalizedSearch = PersianTextNormalizer.Normalize(searchTerm);
+        if (!string.IsNullOrEmpty(normalizedSearch))
         {
-            var tokens = searchTerm.Trim()
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Take(5)
+            var tokens = normalizedSearch
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Take(MaxSearchTokens)
                 .ToArray();
 
             foreach (var token in tokens)
             {
-                var pattern = $"%{EscapeLikePattern(token)}%";
+                var pattern = $"%{LikeHelper.EscapeLikePattern(token)}%";
                 query = query.Where(p =>
-                    EF.Functions.ILike(p.Name, pattern, @"\") ||
-                    EF.Functions.ILike(p.Sku, pattern, @"\"));
+                    EF.Functions.ILike(p.NormalizedName, pattern, LikeHelper.EscapeCharacter) ||
+                    EF.Functions.ILike(p.Sku, pattern, LikeHelper.EscapeCharacter));
             }
         }
 
@@ -473,14 +492,6 @@ public class ProductService : IProductService
                 Description = h.Description
             })
             .ToListAsync(cancellationToken);
-    }
-
-    private static string EscapeLikePattern(string input)
-    {
-        return input
-            .Replace(@"\", @"\\")
-            .Replace("%", @"\%")
-            .Replace("_", @"\_");
     }
 
     private async Task<string> GenerateSkuAsync(int subCategoryId)

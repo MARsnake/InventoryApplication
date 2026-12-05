@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="InventoryApplication/InventoryApplication.csproj" />
+  <Project Path="InventoryApplication.Tests/InventoryApplication.Tests.csproj" />
 </Solution>

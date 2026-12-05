@@ -6,6 +6,7 @@ using InventoryApplication.Application.Services.Categories;
 using InventoryApplication.Application.Services.Products;
 using InventoryApplication.Application.Services.SubCategories;
 using InventoryApplication.Application.Validators.Products;
+using InventoryApplication.Infrastructure.Data.Backfills;
 
 namespace InventoryApplication.Application.DependencyInjections;
 
@@ -19,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<ISubCategoryService, SubCategoryService>();
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<ProductNormalizedNameBackfillService>();
 
         return services;
     }
