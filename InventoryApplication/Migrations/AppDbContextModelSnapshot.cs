@@ -175,6 +175,9 @@ namespace InventoryApplication.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PurchaseItemId")
@@ -313,10 +316,6 @@ namespace InventoryApplication.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("");
 
-                    b.Property<decimal?>("SalePrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
                     b.Property<string>("Sku")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -350,10 +349,7 @@ namespace InventoryApplication.Migrations
                         .IsUnique()
                         .HasDatabaseName("IX_Products_SubCategoryId_NormalizedName");
 
-                    b.ToTable("Products", t =>
-                        {
-                            t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" IS NULL OR \"SalePrice\" >= 0");
-                        });
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.ProductPriceHistory", b =>
@@ -371,7 +367,15 @@ namespace InventoryApplication.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<decimal>("NewPurchasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<decimal>("NewSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal?>("OldPurchasePrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
@@ -379,16 +383,20 @@ namespace InventoryApplication.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<int>("ProductId")
+                    b.Property<int>("StockLotId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductId");
+                    b.HasIndex("StockLotId");
 
                     b.ToTable("ProductPriceHistories", t =>
                         {
+                            t.HasCheckConstraint("CK_ProductPriceHistories_NewPurchasePrice_NonNegative", "\"NewPurchasePrice\" >= 0");
+
                             t.HasCheckConstraint("CK_ProductPriceHistories_NewSalePrice_NonNegative", "\"NewSalePrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_ProductPriceHistories_OldPurchasePrice_NonNegative", "\"OldPurchasePrice\" IS NULL OR \"OldPurchasePrice\" >= 0");
 
                             t.HasCheckConstraint("CK_ProductPriceHistories_OldSalePrice_NonNegative", "\"OldSalePrice\" IS NULL OR \"OldSalePrice\" >= 0");
                         });
@@ -491,6 +499,23 @@ namespace InventoryApplication.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<decimal>("DiscountAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("DiscountPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<bool>("IsGift")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
@@ -509,6 +534,10 @@ namespace InventoryApplication.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<decimal>("UnitBasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
@@ -517,11 +546,21 @@ namespace InventoryApplication.Migrations
 
                     b.ToTable("PurchaseItems", t =>
                         {
+                            t.HasCheckConstraint("CK_PurchaseItems_DiscountAmount_NonNegative", "\"DiscountAmount\" >= 0");
+
+                            t.HasCheckConstraint("CK_PurchaseItems_DiscountAmount_NotExceedBasePrice", "\"DiscountAmount\" <= \"UnitBasePrice\"");
+
+                            t.HasCheckConstraint("CK_PurchaseItems_DiscountPercent_Range", "\"DiscountPercent\" >= 0 AND \"DiscountPercent\" <= 100");
+
+                            t.HasCheckConstraint("CK_PurchaseItems_Gift_ZeroPurchasePrice", "NOT \"IsGift\" OR \"PurchasePrice\" = 0");
+
                             t.HasCheckConstraint("CK_PurchaseItems_PurchasePrice_NonNegative", "\"PurchasePrice\" >= 0");
 
                             t.HasCheckConstraint("CK_PurchaseItems_Quantity_Positive", "\"Quantity\" > 0");
 
                             t.HasCheckConstraint("CK_PurchaseItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_PurchaseItems_UnitBasePrice_NonNegative", "\"UnitBasePrice\" >= 0");
                         });
                 });
 
@@ -826,13 +865,13 @@ namespace InventoryApplication.Migrations
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.ProductPriceHistory", b =>
                 {
-                    b.HasOne("InventoryApplication.Domain.Entities.Products.Product", "Product")
-                        .WithMany("ProductPriceHistories")
-                        .HasForeignKey("ProductId")
+                    b.HasOne("InventoryApplication.Domain.Entities.Inventory.StockLot", "StockLot")
+                        .WithMany("PriceHistories")
+                        .HasForeignKey("StockLotId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Product");
+                    b.Navigation("StockLot");
                 });
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.SubCategory", b =>
@@ -975,6 +1014,8 @@ namespace InventoryApplication.Migrations
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Inventory.StockLot", b =>
                 {
+                    b.Navigation("PriceHistories");
+
                     b.Navigation("SaleItemAllocations");
 
                     b.Navigation("StockMovements");
@@ -987,8 +1028,6 @@ namespace InventoryApplication.Migrations
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Products.Product", b =>
                 {
-                    b.Navigation("ProductPriceHistories");
-
                     b.Navigation("PurchaseItems");
 
                     b.Navigation("SaleItems");

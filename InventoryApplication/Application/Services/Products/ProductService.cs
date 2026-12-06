@@ -18,26 +18,25 @@ public class ProductService : IProductService
     private readonly AppDbContext _context;
     private readonly IValidator<CreateProductDto> _createValidator;
     private readonly IValidator<UpdateProductDto> _updateValidator;
-    private readonly IValidator<UpdateProductSalePriceDto> _updateSalePriceValidator;
     private readonly ILogger<ProductService> _logger;
 
     public ProductService(
         AppDbContext context,
         IValidator<CreateProductDto> createValidator,
         IValidator<UpdateProductDto> updateValidator,
-        IValidator<UpdateProductSalePriceDto> updateSalePriceValidator,
         ILogger<ProductService> logger)
     {
         _context = context;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
-        _updateSalePriceValidator = updateSalePriceValidator;
         _logger = logger;
     }
 
-    public async Task<ProductDto> CreateAsync(CreateProductDto dto)
+    public async Task<ProductDto> CreateAsync(
+        CreateProductDto dto,
+        CancellationToken cancellationToken = default)
     {
-        await _createValidator.ValidateAndThrowAsync(dto);
+        await _createValidator.ValidateAndThrowAsync(dto, cancellationToken);
 
         var name = dto.ProductName.Trim();
         var normalizedName = PersianTextNormalizer.Normalize(name);
@@ -48,7 +47,7 @@ public class ProductService : IProductService
         var subCategory = await _context.SubCategories
             .AsNoTracking()
             .Include(s => s.Category)
-            .FirstOrDefaultAsync(s => s.Id == dto.SubCategoryId);
+            .FirstOrDefaultAsync(s => s.Id == dto.SubCategoryId, cancellationToken);
 
         if (subCategory is null)
             throw new NotFoundException("زیردسته‌بندی", dto.SubCategoryId);
@@ -60,22 +59,22 @@ public class ProductService : IProductService
             throw new BusinessRuleException("امکان ثبت محصول در دسته‌بندی غیرفعال وجود ندارد.");
 
         var duplicateExists = await _context.Products
-            .AnyAsync(p => p.SubCategoryId == dto.SubCategoryId && p.NormalizedName == normalizedName);
+            .AnyAsync(
+                p => p.SubCategoryId == dto.SubCategoryId && p.NormalizedName == normalizedName,
+                cancellationToken);
 
         if (duplicateExists)
             throw new BusinessRuleException("محصولی با این نام در این زیردسته‌بندی قبلاً ثبت شده است.");
 
-        var sku = await GenerateSkuAsync(dto.SubCategoryId);
+        var sku = await GenerateSkuAsync(dto.SubCategoryId, cancellationToken);
 
-        // هنگام تعریف اولیه محصول، فقط شناسنامه کالا ثبت می‌شود و SalePrice برابر null است
-        // تا با ورود اولین محموله خرید (Purchase -> StockLot) یا قیمت‌گذاری مجزا مقداردهی شود.
+        // فقط شناسنامه خالص کالا ثبت می‌شود؛ قیمت خرید، قیمت فروش و موجودی با ثبت و تأیید محموله (StockLot) ایجاد می‌شوند.
         var product = new Product
         {
             Name = name,
             NormalizedName = normalizedName,
             Sku = sku,
             Description = description,
-            SalePrice = null,
             Unit = dto.Unit,
             IsActive = true,
             CreatedAt = DateTime.UtcNow,
@@ -86,7 +85,7 @@ public class ProductService : IProductService
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
@@ -103,8 +102,6 @@ public class ProductService : IProductService
             ProductName = product.Name,
             Sku = product.Sku,
             Description = product.Description,
-            SalePrice = product.SalePrice,
-            Quantity = 0m,
             Unit = product.Unit,
             IsActive = product.IsActive,
             CreatedAt = product.CreatedAt,
@@ -112,71 +109,40 @@ public class ProductService : IProductService
             SubCategoryId = subCategory.Id,
             SubCategoryName = subCategory.Name,
             CategoryId = subCategory.CategoryId,
-            CategoryName = subCategory.Category.Name
+            CategoryName = subCategory.Category.Name,
+            TotalQuantity = 0m,
+            StockLots = []
         };
     }
 
-    public async Task<List<ProductDto>> GetAllAsync(bool? isActive = null)
+    public Task<List<ProductDto>> GetAllAsync(
+        bool? isActive = null,
+        CancellationToken cancellationToken = default)
     {
-        var query = _context.Products.AsNoTracking();
-
-        if (isActive.HasValue)
-            query = query.Where(p => p.IsActive == isActive.Value);
-
-        return await query
-            .OrderBy(p => p.Name)
-            .Select(p => new ProductDto
-            {
-                Id = p.Id,
-                ProductName = p.Name,
-                Sku = p.Sku,
-                Description = p.Description,
-                SalePrice = p.SalePrice,
-                Quantity = p.PurchaseItems
-                    .Where(pi => pi.StockLot != null)
-                    .Sum(pi => pi.StockLot!.RemainingQuantity),
-                Unit = p.Unit,
-                IsActive = p.IsActive,
-                CreatedAt = p.CreatedAt,
-                UpdatedAt = p.UpdatedAt,
-                SubCategoryId = p.SubCategoryId,
-                SubCategoryName = p.SubCategory.Name,
-                CategoryId = p.SubCategory.CategoryId,
-                CategoryName = p.SubCategory.Category.Name
-            })
-            .ToListAsync();
+        return SearchAsync(
+            searchTerm: null,
+            categoryId: null,
+            subCategoryId: null,
+            isActive: isActive,
+            cancellationToken: cancellationToken);
     }
 
-    public async Task<ProductDto?> GetByIdAsync(int productId)
+    public async Task<ProductDto?> GetByIdAsync(
+        int productId,
+        CancellationToken cancellationToken = default)
     {
-        return await _context.Products
-            .AsNoTracking()
-            .Where(p => p.Id == productId)
-            .Select(p => new ProductDto
-            {
-                Id = p.Id,
-                ProductName = p.Name,
-                Sku = p.Sku,
-                Description = p.Description,
-                SalePrice = p.SalePrice,
-                Quantity = p.PurchaseItems
-                    .Where(pi => pi.StockLot != null)
-                    .Sum(pi => pi.StockLot!.RemainingQuantity),
-                Unit = p.Unit,
-                IsActive = p.IsActive,
-                CreatedAt = p.CreatedAt,
-                UpdatedAt = p.UpdatedAt,
-                SubCategoryId = p.SubCategoryId,
-                SubCategoryName = p.SubCategory.Name,
-                CategoryId = p.SubCategory.CategoryId,
-                CategoryName = p.SubCategory.Category.Name
-            })
-            .FirstOrDefaultAsync();
+        return await ProjectToProductDto(
+                _context.Products
+                    .AsNoTracking()
+                    .Where(p => p.Id == productId))
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<ProductDto> UpdateAsync(UpdateProductDto dto)
+    public async Task<ProductDto> UpdateAsync(
+        UpdateProductDto dto,
+        CancellationToken cancellationToken = default)
     {
-        await _updateValidator.ValidateAndThrowAsync(dto);
+        await _updateValidator.ValidateAndThrowAsync(dto, cancellationToken);
 
         var name = dto.ProductName.Trim();
         var normalizedName = PersianTextNormalizer.Normalize(name);
@@ -185,7 +151,7 @@ public class ProductService : IProductService
             : dto.Description.Trim();
 
         var product = await _context.Products
-            .FirstOrDefaultAsync(p => p.Id == dto.Id);
+            .FirstOrDefaultAsync(p => p.Id == dto.Id, cancellationToken);
 
         if (product is null)
             throw new NotFoundException("محصول", dto.Id);
@@ -193,7 +159,7 @@ public class ProductService : IProductService
         var subCategory = await _context.SubCategories
             .AsNoTracking()
             .Include(s => s.Category)
-            .FirstOrDefaultAsync(s => s.Id == dto.SubCategoryId);
+            .FirstOrDefaultAsync(s => s.Id == dto.SubCategoryId, cancellationToken);
 
         if (subCategory is null)
             throw new NotFoundException("زیردسته‌بندی", dto.SubCategoryId);
@@ -205,9 +171,11 @@ public class ProductService : IProductService
             throw new BusinessRuleException("امکان انتقال محصول به دسته‌بندی غیرفعال وجود ندارد.");
 
         var duplicateExists = await _context.Products
-            .AnyAsync(p => p.Id != dto.Id
-                && p.SubCategoryId == dto.SubCategoryId
-                && p.NormalizedName == normalizedName);
+            .AnyAsync(
+                p => p.Id != dto.Id
+                    && p.SubCategoryId == dto.SubCategoryId
+                    && p.NormalizedName == normalizedName,
+                cancellationToken);
 
         if (duplicateExists)
             throw new BusinessRuleException("محصول دیگری با این نام در این زیردسته‌بندی ثبت شده است.");
@@ -221,7 +189,7 @@ public class ProductService : IProductService
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
@@ -232,69 +200,13 @@ public class ProductService : IProductService
             throw new BusinessRuleException("زیردسته‌بندی انتخاب‌شده معتبر نیست.");
         }
 
-        var totalQuantity = await _context.StockLots
-            .Where(l => l.PurchaseItem.ProductId == product.Id)
-            .SumAsync(l => (decimal?)l.RemainingQuantity) ?? 0m;
-
-        return new ProductDto
-        {
-            Id = product.Id,
-            ProductName = product.Name,
-            Sku = product.Sku,
-            Description = product.Description,
-            SalePrice = product.SalePrice,
-            Quantity = totalQuantity,
-            Unit = product.Unit,
-            IsActive = product.IsActive,
-            CreatedAt = product.CreatedAt,
-            UpdatedAt = product.UpdatedAt,
-            SubCategoryId = subCategory.Id,
-            SubCategoryName = subCategory.Name,
-            CategoryId = subCategory.CategoryId,
-            CategoryName = subCategory.Category.Name
-        };
+        return (await GetByIdAsync(product.Id, cancellationToken))!;
     }
 
-    public async Task<ProductDto> UpdateSalePriceAsync(UpdateProductSalePriceDto dto)
-    {
-        await _updateSalePriceValidator.ValidateAndThrowAsync(dto);
-
-        var product = await _context.Products
-            .FirstOrDefaultAsync(p => p.Id == dto.ProductId);
-
-        if (product is null)
-            throw new NotFoundException("محصول", dto.ProductId);
-
-        var description = string.IsNullOrWhiteSpace(dto.Description)
-            ? (product.SalePrice is null ? "ثبت اولین قیمت فروش پیشنهادی" : "تغییر قیمت فروش پیشنهادی")
-            : dto.Description.Trim();
-
-        if (product.SalePrice != dto.NewSalePrice)
-        {
-            var now = DateTime.UtcNow;
-
-            _context.ProductPriceHistories.Add(new ProductPriceHistory
-            {
-                ProductId = product.Id,
-                OldSalePrice = product.SalePrice,
-                NewSalePrice = dto.NewSalePrice,
-                ChangedAt = now,
-                Description = description
-            });
-
-            product.SalePrice = dto.NewSalePrice;
-            product.UpdatedAt = now;
-
-            await _context.SaveChangesAsync();
-        }
-
-        return (await GetByIdAsync(product.Id))!;
-    }
-
-    public async Task DeactivateAsync(int productId)
+    public async Task DeactivateAsync(int productId, CancellationToken cancellationToken = default)
     {
         var product = await _context.Products
-            .FirstOrDefaultAsync(p => p.Id == productId);
+            .FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
 
         if (product is null)
             throw new NotFoundException("محصول", productId);
@@ -305,13 +217,13 @@ public class ProductService : IProductService
         product.IsActive = false;
         product.UpdatedAt = DateTime.UtcNow;
 
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task ActivateAsync(int productId)
+    public async Task ActivateAsync(int productId, CancellationToken cancellationToken = default)
     {
         var product = await _context.Products
-            .FirstOrDefaultAsync(p => p.Id == productId);
+            .FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
 
         if (product is null)
             throw new NotFoundException("محصول", productId);
@@ -322,36 +234,31 @@ public class ProductService : IProductService
         product.IsActive = true;
         product.UpdatedAt = DateTime.UtcNow;
 
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(int productId)
+    public async Task DeleteAsync(int productId, CancellationToken cancellationToken = default)
     {
         var product = await _context.Products
-            .FirstOrDefaultAsync(p => p.Id == productId);
+            .FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
 
         if (product is null)
             throw new NotFoundException("محصول", productId);
 
         var hasPurchases = await _context.PurchaseItems
-            .AnyAsync(pi => pi.ProductId == productId);
+            .AnyAsync(pi => pi.ProductId == productId, cancellationToken);
 
         var hasSales = await _context.SaleItems
-            .AnyAsync(si => si.ProductId == productId);
+            .AnyAsync(si => si.ProductId == productId, cancellationToken);
 
         if (hasPurchases || hasSales)
             throw new BusinessRuleException("این محصول دارای سابقه خرید یا فروش است و قابل حذف نیست. می‌توانید آن را غیرفعال کنید.");
 
-        var priceHistories = await _context.ProductPriceHistories
-            .Where(h => h.ProductId == productId)
-            .ToListAsync();
-
-        _context.ProductPriceHistories.RemoveRange(priceHistories);
         _context.Products.Remove(product);
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.IsForeignKeyViolation())
         {
@@ -424,9 +331,8 @@ public class ProductService : IProductService
                 Id = p.Id,
                 ProductName = p.Name,
                 Sku = p.Sku,
-                SalePrice = p.SalePrice,
                 Unit = p.Unit,
-                Quantity = p.PurchaseItems
+                TotalQuantity = p.PurchaseItems
                     .Where(pi => pi.StockLot != null)
                     .Sum(pi => pi.StockLot!.RemainingQuantity),
                 Description = p.Description,
@@ -473,57 +379,57 @@ public class ProductService : IProductService
             }
         }
 
-        return await query
-            .OrderBy(p => p.Name)
-            .Select(p => new ProductDto
-            {
-                Id = p.Id,
-                ProductName = p.Name,
-                Sku = p.Sku,
-                Description = p.Description,
-                SalePrice = p.SalePrice,
-                Quantity = p.PurchaseItems
-                    .Where(pi => pi.StockLot != null)
-                    .Sum(pi => pi.StockLot!.RemainingQuantity),
-                Unit = p.Unit,
-                IsActive = p.IsActive,
-                CreatedAt = p.CreatedAt,
-                UpdatedAt = p.UpdatedAt,
-                SubCategoryId = p.SubCategoryId,
-                SubCategoryName = p.SubCategory.Name,
-                CategoryId = p.SubCategory.CategoryId,
-                CategoryName = p.SubCategory.Category.Name
-            })
+        return await ProjectToProductDto(query.OrderBy(p => p.Name))
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<List<ProductPriceHistoryDto>> GetPriceHistoryAsync(
-        int productId,
-        CancellationToken cancellationToken = default)
+    private static IQueryable<ProductDto> ProjectToProductDto(IQueryable<Product> query)
     {
-        return await _context.ProductPriceHistories
-            .AsNoTracking()
-            .Where(h => h.ProductId == productId)
-            .OrderByDescending(h => h.ChangedAt)
-            .Select(h => new ProductPriceHistoryDto
-            {
-                Id = h.Id,
-                OldSalePrice = h.OldSalePrice,
-                NewSalePrice = h.NewSalePrice,
-                ChangedAt = h.ChangedAt,
-                Description = h.Description
-            })
-            .ToListAsync(cancellationToken);
+        return query.Select(p => new ProductDto
+        {
+            Id = p.Id,
+            ProductName = p.Name,
+            Sku = p.Sku,
+            Description = p.Description,
+            Unit = p.Unit,
+            IsActive = p.IsActive,
+            CreatedAt = p.CreatedAt,
+            UpdatedAt = p.UpdatedAt,
+            SubCategoryId = p.SubCategoryId,
+            SubCategoryName = p.SubCategory.Name,
+            CategoryId = p.SubCategory.CategoryId,
+            CategoryName = p.SubCategory.Category.Name,
+            TotalQuantity = p.PurchaseItems
+                .Where(pi => pi.StockLot != null)
+                .Sum(pi => pi.StockLot!.RemainingQuantity),
+            StockLots = p.PurchaseItems
+                .Where(pi => pi.StockLot != null && pi.StockLot.RemainingQuantity > 0)
+                .OrderBy(pi => pi.Purchase.PurchaseDate)
+                .Select(pi => new ProductStockLotSummaryDto
+                {
+                    StockLotId = pi.StockLot!.Id,
+                    PurchaseId = pi.PurchaseId,
+                    PurchaseNumber = pi.Purchase.PurchaseNumber,
+                    PurchaseDate = pi.Purchase.PurchaseDate,
+                    SupplierId = pi.Purchase.SupplierId,
+                    SupplierName = pi.Purchase.Supplier.Name,
+                    InitialQuantity = pi.StockLot.InitialQuantity,
+                    RemainingQuantity = pi.StockLot.RemainingQuantity,
+                    PurchasePrice = pi.StockLot.PurchasePrice,
+                    SuggestedSalePrice = pi.StockLot.SuggestedSalePrice
+                })
+                .ToList()
+        });
     }
 
-    private async Task<string> GenerateSkuAsync(int subCategoryId)
+    private async Task<string> GenerateSkuAsync(int subCategoryId, CancellationToken cancellationToken)
     {
         while (true)
         {
             var code = Guid.NewGuid().ToString("N")[..6].ToUpperInvariant();
             var sku = $"PRD-{subCategoryId:D3}-{code}";
 
-            var exists = await _context.Products.AnyAsync(p => p.Sku == sku);
+            var exists = await _context.Products.AnyAsync(p => p.Sku == sku, cancellationToken);
             if (!exists)
                 return sku;
         }

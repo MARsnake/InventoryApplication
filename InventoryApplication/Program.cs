@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using InventoryApplication.Api.ExceptionHandling;
 using InventoryApplication.Application.DependencyInjections;
 using InventoryApplication.Infrastructure;
@@ -5,8 +6,11 @@ using InventoryApplication.Infrastructure.Data.Backfills;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
-// زمانی که بخش Razor Pages اضافه شد، در کنار AddControllers کافی است AddRazorPages نیز فعال شود.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

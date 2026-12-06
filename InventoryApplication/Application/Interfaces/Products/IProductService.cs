@@ -4,21 +4,19 @@ namespace InventoryApplication.Application.Interfaces.Products;
 
 public interface IProductService
 {
-    Task<ProductDto> CreateAsync(CreateProductDto dto);
+    Task<ProductDto> CreateAsync(CreateProductDto dto, CancellationToken cancellationToken = default);
 
-    Task<List<ProductDto>> GetAllAsync(bool? isActive = null);
+    Task<List<ProductDto>> GetAllAsync(bool? isActive = null, CancellationToken cancellationToken = default);
 
-    Task<ProductDto?> GetByIdAsync(int productId);
+    Task<ProductDto?> GetByIdAsync(int productId, CancellationToken cancellationToken = default);
 
-    Task<ProductDto> UpdateAsync(UpdateProductDto dto);
+    Task<ProductDto> UpdateAsync(UpdateProductDto dto, CancellationToken cancellationToken = default);
 
-    Task<ProductDto> UpdateSalePriceAsync(UpdateProductSalePriceDto dto);
+    Task DeactivateAsync(int productId, CancellationToken cancellationToken = default);
 
-    Task DeactivateAsync(int productId);
+    Task ActivateAsync(int productId, CancellationToken cancellationToken = default);
 
-    Task ActivateAsync(int productId);
-
-    Task DeleteAsync(int productId);
+    Task DeleteAsync(int productId, CancellationToken cancellationToken = default);
 
     List<UnitOptionDto> GetUnitOptions();
 
@@ -33,9 +31,5 @@ public interface IProductService
         int? categoryId = null,
         int? subCategoryId = null,
         bool? isActive = null,
-        CancellationToken cancellationToken = default);
-
-    Task<List<ProductPriceHistoryDto>> GetPriceHistoryAsync(
-        int productId,
         CancellationToken cancellationToken = default);
 }

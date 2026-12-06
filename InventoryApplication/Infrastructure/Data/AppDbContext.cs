@@ -37,17 +37,11 @@ public partial class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.HasPostgresExtension("pg_trgm");
+        modelBuilder.HasPostgresExtension("pg_trgm"); // برای ILike و جستجوی noncasesensitive
 
-        // Product
+        // Product (Pure catalog definition - quantities and prices live on StockLots)
         modelBuilder.Entity<Product>(entity =>
         {
-            // تعریف شرط در PostgreSQL برای اینکه مقدار SalePrice در صورت وجود منفی نباشد
-            entity.ToTable(t =>
-            {
-                t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" IS NULL OR \"SalePrice\" >= 0");
-            });
-
             entity.HasKey(p => p.Id);
 
             entity.Property(p => p.Unit)
@@ -83,20 +77,10 @@ public partial class AppDbContext : DbContext
             entity.Property(p => p.Description)
                 .HasMaxLength(1000);
 
-            entity.Property(p => p.SalePrice)
-                .HasPrecision(18, 2);
-
             // Product -> SubCategory (Category is accessed via SubCategory.Category)
             entity.HasOne(p => p.SubCategory)
                 .WithMany(s => s.Products)
                 .HasForeignKey(p => p.SubCategoryId)
-                .IsRequired()
-                .OnDelete(DeleteBehavior.Restrict);
-
-            // Product -> ProductPriceHistory
-            entity.HasMany(p => p.ProductPriceHistories)
-                .WithOne(h => h.Product)
-                .HasForeignKey(h => h.ProductId)
                 .IsRequired()
                 .OnDelete(DeleteBehavior.Restrict);
         });
@@ -151,16 +135,24 @@ public partial class AppDbContext : DbContext
                 .IsUnique();
         });
 
-        // ProductPriceHistory
+        // ProductPriceHistory (bound to StockLot -> PurchaseItem -> Purchase/Supplier & Product)
         modelBuilder.Entity<ProductPriceHistory>(entity =>
         {
             entity.ToTable(t =>
             {
+                t.HasCheckConstraint("CK_ProductPriceHistories_OldPurchasePrice_NonNegative", "\"OldPurchasePrice\" IS NULL OR \"OldPurchasePrice\" >= 0");
+                t.HasCheckConstraint("CK_ProductPriceHistories_NewPurchasePrice_NonNegative", "\"NewPurchasePrice\" >= 0");
                 t.HasCheckConstraint("CK_ProductPriceHistories_OldSalePrice_NonNegative", "\"OldSalePrice\" IS NULL OR \"OldSalePrice\" >= 0");
                 t.HasCheckConstraint("CK_ProductPriceHistories_NewSalePrice_NonNegative", "\"NewSalePrice\" >= 0");
             });
 
             entity.HasKey(h => h.Id);
+
+            entity.Property(h => h.OldPurchasePrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(h => h.NewPurchasePrice)
+                .HasPrecision(18, 2);
 
             entity.Property(h => h.OldSalePrice)
                 .HasPrecision(18, 2);
@@ -170,9 +162,15 @@ public partial class AppDbContext : DbContext
 
             entity.Property(h => h.Description)
                 .HasMaxLength(1000);
+
+            entity.HasOne(h => h.StockLot)
+                .WithMany(l => l.PriceHistories)
+                .HasForeignKey(h => h.StockLotId)
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // ISupplier
+        // Supplier
         modelBuilder.Entity<Supplier>(entity =>
         {
             entity.HasKey(s => s.Id);
@@ -222,8 +220,13 @@ public partial class AppDbContext : DbContext
             entity.ToTable(t =>
             {
                 t.HasCheckConstraint("CK_PurchaseItems_Quantity_Positive", "\"Quantity\" > 0");
+                t.HasCheckConstraint("CK_PurchaseItems_UnitBasePrice_NonNegative", "\"UnitBasePrice\" >= 0");
+                t.HasCheckConstraint("CK_PurchaseItems_DiscountPercent_Range", "\"DiscountPercent\" >= 0 AND \"DiscountPercent\" <= 100");
+                t.HasCheckConstraint("CK_PurchaseItems_DiscountAmount_NonNegative", "\"DiscountAmount\" >= 0");
+                t.HasCheckConstraint("CK_PurchaseItems_DiscountAmount_NotExceedBasePrice", "\"DiscountAmount\" <= \"UnitBasePrice\"");
                 t.HasCheckConstraint("CK_PurchaseItems_PurchasePrice_NonNegative", "\"PurchasePrice\" >= 0");
                 t.HasCheckConstraint("CK_PurchaseItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
+                t.HasCheckConstraint("CK_PurchaseItems_Gift_ZeroPurchasePrice", "NOT \"IsGift\" OR \"PurchasePrice\" = 0");
             });
 
             entity.HasKey(pi => pi.Id);
@@ -231,11 +234,25 @@ public partial class AppDbContext : DbContext
             entity.Property(pi => pi.Quantity)
                 .HasPrecision(18, 3);
 
+            entity.Property(pi => pi.UnitBasePrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(pi => pi.DiscountPercent)
+                .HasPrecision(5, 2)
+                .HasDefaultValue(0m);
+
+            entity.Property(pi => pi.DiscountAmount)
+                .HasPrecision(18, 2)
+                .HasDefaultValue(0m);
+
             entity.Property(pi => pi.PurchasePrice)
                 .HasPrecision(18, 2);
 
             entity.Property(pi => pi.SuggestedSalePrice)
                 .HasPrecision(18, 2);
+
+            entity.Property(pi => pi.IsGift)
+                .HasDefaultValue(false);
 
             entity.Property(pi => pi.Description)
                 .HasMaxLength(1000);

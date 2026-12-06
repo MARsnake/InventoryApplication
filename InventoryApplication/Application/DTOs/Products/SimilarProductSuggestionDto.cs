@@ -10,13 +10,11 @@ public class SimilarProductSuggestionDto
 
     public required string Sku { get; set; }
 
-    public decimal? SalePrice { get; set; }
-
     public UnitType Unit { get; set; }
 
     public string UnitDisplayName => Unit.GetName();
 
-    public decimal Quantity { get; set; }
+    public decimal TotalQuantity { get; set; }
 
     public string? Description { get; set; }
 

@@ -12,7 +12,6 @@ public class Product
     public string Sku { get; set; } = string.Empty;
     public string? Description { get; set; }
 
-    public decimal? SalePrice { get; set; }
     public UnitType Unit { get; set; } = UnitType.Piece;
 
     public bool IsActive { get; set; } = true;
@@ -27,5 +26,4 @@ public class Product
     // Navigation Properties
     public ICollection<PurchaseItem> PurchaseItems { get; set; } = new List<PurchaseItem>();
     public ICollection<SaleItem> SaleItems { get; set; } = new List<SaleItem>();
-    public ICollection<ProductPriceHistory> ProductPriceHistories { get; set; } = new List<ProductPriceHistory>();
 }

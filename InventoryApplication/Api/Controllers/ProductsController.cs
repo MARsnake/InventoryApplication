@@ -34,19 +34,12 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<ProductDto>> GetById(int id)
-    {
-        var product = await _productService.GetByIdAsync(id);
-        return product is null ? NotFound() : Ok(product);
-    }
-
-    [HttpGet("{id:int}/price-history")]
-    public async Task<ActionResult<List<ProductPriceHistoryDto>>> GetPriceHistory(
+    public async Task<ActionResult<ProductDto>> GetById(
         int id,
         CancellationToken cancellationToken = default)
     {
-        var history = await _productService.GetPriceHistoryAsync(id, cancellationToken);
-        return Ok(history);
+        var product = await _productService.GetByIdAsync(id, cancellationToken);
+        return product is null ? NotFound() : Ok(product);
     }
 
     [HttpGet("units")]
@@ -72,46 +65,49 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult<ProductDto>> Create([FromBody] CreateProductDto dto)
+    public async Task<ActionResult<ProductDto>> Create(
+        [FromBody] CreateProductDto dto,
+        CancellationToken cancellationToken = default)
     {
-        var created = await _productService.CreateAsync(dto);
+        var created = await _productService.CreateAsync(dto, cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<ProductDto>> Update(int id, [FromBody] UpdateProductDto dto)
+    public async Task<ActionResult<ProductDto>> Update(
+        int id,
+        [FromBody] UpdateProductDto dto,
+        CancellationToken cancellationToken = default)
     {
         dto.Id = id;
-        var updated = await _productService.UpdateAsync(dto);
-        return Ok(updated);
-    }
-
-    [HttpPatch("{id:int}/sale-price")]
-    public async Task<ActionResult<ProductDto>> UpdateSalePrice(int id, [FromBody] UpdateProductSalePriceDto dto)
-    {
-        dto.ProductId = id;
-        var updated = await _productService.UpdateSalePriceAsync(dto);
+        var updated = await _productService.UpdateAsync(dto, cancellationToken);
         return Ok(updated);
     }
 
     [HttpPatch("{id:int}/activate")]
-    public async Task<IActionResult> Activate(int id)
+    public async Task<IActionResult> Activate(
+        int id,
+        CancellationToken cancellationToken = default)
     {
-        await _productService.ActivateAsync(id);
+        await _productService.ActivateAsync(id, cancellationToken);
         return NoContent();
     }
 
     [HttpPatch("{id:int}/deactivate")]
-    public async Task<IActionResult> Deactivate(int id)
+    public async Task<IActionResult> Deactivate(
+        int id,
+        CancellationToken cancellationToken = default)
     {
-        await _productService.DeactivateAsync(id);
+        await _productService.DeactivateAsync(id, cancellationToken);
         return NoContent();
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(
+        int id,
+        CancellationToken cancellationToken = default)
     {
-        await _productService.DeleteAsync(id);
+        await _productService.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
 }
