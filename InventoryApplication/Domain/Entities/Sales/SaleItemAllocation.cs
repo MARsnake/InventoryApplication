@@ -7,6 +7,16 @@ public class SaleItemAllocation
     public int Id { get; set; }
     public decimal Quantity { get; set; }
 
+    /// <summary>
+    /// قیمت خرید هر واحد از محموله (StockLot) در لحظه تخصیص (Snapshot برای محاسبه سود و تورم نقطه‌به‌نقطه).
+    /// </summary>
+    public decimal UnitPurchasePrice { get; set; }
+
+    /// <summary>
+    /// قیمت فروش واقعی هر واحد برای این تخصیص مشخص (Snapshot برای محاسبه سود و تورم نقطه‌به‌نقطه).
+    /// </summary>
+    public decimal UnitSalePrice { get; set; }
+
     // Foreign Keys
     public int SaleItemId { get; set; }
     public SaleItem SaleItem { get; set; } = null!;

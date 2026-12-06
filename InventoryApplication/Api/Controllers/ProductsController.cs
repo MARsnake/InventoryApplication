@@ -86,6 +86,14 @@ public class ProductsController : ControllerBase
         return Ok(updated);
     }
 
+    [HttpPatch("{id:int}/sale-price")]
+    public async Task<ActionResult<ProductDto>> UpdateSalePrice(int id, [FromBody] UpdateProductSalePriceDto dto)
+    {
+        dto.ProductId = id;
+        var updated = await _productService.UpdateSalePriceAsync(dto);
+        return Ok(updated);
+    }
+
     [HttpPatch("{id:int}/activate")]
     public async Task<IActionResult> Activate(int id)
     {

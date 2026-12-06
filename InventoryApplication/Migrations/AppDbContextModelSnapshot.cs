@@ -313,7 +313,7 @@ namespace InventoryApplication.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("");
 
-                    b.Property<decimal>("SalePrice")
+                    b.Property<decimal?>("SalePrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
@@ -352,7 +352,7 @@ namespace InventoryApplication.Migrations
 
                     b.ToTable("Products", t =>
                         {
-                            t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" >= 0");
+                            t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" IS NULL OR \"SalePrice\" >= 0");
                         });
                 });
 
@@ -525,7 +525,7 @@ namespace InventoryApplication.Migrations
                         });
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.ISupplier", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Supplier", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -669,6 +669,14 @@ namespace InventoryApplication.Migrations
                     b.Property<int>("StockLotId")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("UnitPurchasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("UnitSalePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("SaleItemId");
@@ -678,6 +686,10 @@ namespace InventoryApplication.Migrations
                     b.ToTable("SaleItemAllocations", t =>
                         {
                             t.HasCheckConstraint("CK_SaleItemAllocations_Quantity_Positive", "\"Quantity\" > 0");
+
+                            t.HasCheckConstraint("CK_SaleItemAllocations_UnitPurchasePrice_NonNegative", "\"UnitPurchasePrice\" >= 0");
+
+                            t.HasCheckConstraint("CK_SaleItemAllocations_UnitSalePrice_NonNegative", "\"UnitSalePrice\" >= 0");
                         });
                 });
 
@@ -836,13 +848,13 @@ namespace InventoryApplication.Migrations
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Purchase", b =>
                 {
-                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.ISupplier", "ISupplier")
+                    b.HasOne("InventoryApplication.Domain.Entities.Purchases.Supplier", "Supplier")
                         .WithMany("Purchases")
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("ISupplier");
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.PurchaseItem", b =>
@@ -999,7 +1011,7 @@ namespace InventoryApplication.Migrations
                     b.Navigation("StockMovements");
                 });
 
-            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.ISupplier", b =>
+            modelBuilder.Entity("InventoryApplication.Domain.Entities.Purchases.Supplier", b =>
                 {
                     b.Navigation("Purchases");
                 });

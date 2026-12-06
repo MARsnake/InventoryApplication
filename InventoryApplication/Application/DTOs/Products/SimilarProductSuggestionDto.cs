@@ -10,7 +10,7 @@ public class SimilarProductSuggestionDto
 
     public required string Sku { get; set; }
 
-    public decimal SalePrice { get; set; }
+    public decimal? SalePrice { get; set; }
 
     public UnitType Unit { get; set; }
 

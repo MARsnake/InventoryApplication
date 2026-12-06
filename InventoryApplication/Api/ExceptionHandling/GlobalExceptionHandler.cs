@@ -5,9 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InventoryApplication.Api.ExceptionHandling;
 
-/// <summary>
-/// مدیریت مرکزی خطاها و تبدیل Exceptionهای دامنه و اعتبارسنجی به پاسخ استاندارد HTTP ProblemDetails.
-/// </summary>
+
 public class GlobalExceptionHandler : IExceptionHandler
 {
     private readonly ILogger<GlobalExceptionHandler> _logger;

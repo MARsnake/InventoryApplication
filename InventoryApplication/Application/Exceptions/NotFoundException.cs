@@ -1,8 +1,6 @@
 namespace InventoryApplication.Application.Exceptions;
 
-/// <summary>
-/// زمانی پرتاب می‌شود که موجودیت درخواستی در دیتابیس پیدا نشود.
-/// </summary>
+
 public class NotFoundException : Exception
 {
     public string EntityName { get; }

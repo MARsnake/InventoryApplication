@@ -18,17 +18,20 @@ public class ProductService : IProductService
     private readonly AppDbContext _context;
     private readonly IValidator<CreateProductDto> _createValidator;
     private readonly IValidator<UpdateProductDto> _updateValidator;
+    private readonly IValidator<UpdateProductSalePriceDto> _updateSalePriceValidator;
     private readonly ILogger<ProductService> _logger;
 
     public ProductService(
         AppDbContext context,
         IValidator<CreateProductDto> createValidator,
         IValidator<UpdateProductDto> updateValidator,
+        IValidator<UpdateProductSalePriceDto> updateSalePriceValidator,
         ILogger<ProductService> logger)
     {
         _context = context;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
+        _updateSalePriceValidator = updateSalePriceValidator;
         _logger = logger;
     }
 
@@ -62,29 +65,22 @@ public class ProductService : IProductService
         if (duplicateExists)
             throw new BusinessRuleException("محصولی با این نام در این زیردسته‌بندی قبلاً ثبت شده است.");
 
-        var now = DateTime.UtcNow;
         var sku = await GenerateSkuAsync(dto.SubCategoryId);
 
+        // هنگام تعریف اولیه محصول، فقط شناسنامه کالا ثبت می‌شود و SalePrice برابر null است
+        // تا با ورود اولین محموله خرید (Purchase -> StockLot) یا قیمت‌گذاری مجزا مقداردهی شود.
         var product = new Product
         {
             Name = name,
             NormalizedName = normalizedName,
             Sku = sku,
             Description = description,
-            SalePrice = dto.SalePrice,
+            SalePrice = null,
             Unit = dto.Unit,
             IsActive = true,
-            CreatedAt = now,
+            CreatedAt = DateTime.UtcNow,
             SubCategoryId = dto.SubCategoryId
         };
-
-        product.ProductPriceHistories.Add(new ProductPriceHistory
-        {
-            OldSalePrice = null,
-            NewSalePrice = dto.SalePrice,
-            ChangedAt = now,
-            Description = "قیمت فروش اولیه هنگام ثبت محصول"
-        });
 
         _context.Products.Add(product);
 
@@ -94,7 +90,7 @@ public class ProductService : IProductService
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
-            throw new BusinessRuleException("کد کالا (SKU) یا اطلاعات یکتای محصول تکراری است. لطفاً مجدداً تلاش کنید.");
+            throw new BusinessRuleException("کد کالا (SKU) یا نام محصول در این زیردسته‌بندی تکراری است.");
         }
         catch (DbUpdateException ex) when (ex.IsForeignKeyViolation())
         {
@@ -216,30 +212,20 @@ public class ProductService : IProductService
         if (duplicateExists)
             throw new BusinessRuleException("محصول دیگری با این نام در این زیردسته‌بندی ثبت شده است.");
 
-        var now = DateTime.UtcNow;
-
-        if (product.SalePrice != dto.SalePrice)
-        {
-            _context.ProductPriceHistories.Add(new ProductPriceHistory
-            {
-                ProductId = product.Id,
-                OldSalePrice = product.SalePrice,
-                NewSalePrice = dto.SalePrice,
-                ChangedAt = now,
-                Description = "تغییر قیمت فروش محصول"
-            });
-        }
-
         product.Name = name;
+        product.NormalizedName = normalizedName;
         product.Description = description;
-        product.SalePrice = dto.SalePrice;
         product.SubCategoryId = dto.SubCategoryId;
         product.Unit = dto.Unit;
-        product.UpdatedAt = now;
+        product.UpdatedAt = DateTime.UtcNow;
 
         try
         {
             await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            throw new BusinessRuleException("محصول دیگری با این نام در این زیردسته‌بندی ثبت شده است.");
         }
         catch (DbUpdateException ex) when (ex.IsForeignKeyViolation())
         {
@@ -267,6 +253,42 @@ public class ProductService : IProductService
             CategoryId = subCategory.CategoryId,
             CategoryName = subCategory.Category.Name
         };
+    }
+
+    public async Task<ProductDto> UpdateSalePriceAsync(UpdateProductSalePriceDto dto)
+    {
+        await _updateSalePriceValidator.ValidateAndThrowAsync(dto);
+
+        var product = await _context.Products
+            .FirstOrDefaultAsync(p => p.Id == dto.ProductId);
+
+        if (product is null)
+            throw new NotFoundException("محصول", dto.ProductId);
+
+        var description = string.IsNullOrWhiteSpace(dto.Description)
+            ? (product.SalePrice is null ? "ثبت اولین قیمت فروش پیشنهادی" : "تغییر قیمت فروش پیشنهادی")
+            : dto.Description.Trim();
+
+        if (product.SalePrice != dto.NewSalePrice)
+        {
+            var now = DateTime.UtcNow;
+
+            _context.ProductPriceHistories.Add(new ProductPriceHistory
+            {
+                ProductId = product.Id,
+                OldSalePrice = product.SalePrice,
+                NewSalePrice = dto.NewSalePrice,
+                ChangedAt = now,
+                Description = description
+            });
+
+            product.SalePrice = dto.NewSalePrice;
+            product.UpdatedAt = now;
+
+            await _context.SaveChangesAsync();
+        }
+
+        return (await GetByIdAsync(product.Id))!;
     }
 
     public async Task DeactivateAsync(int productId)

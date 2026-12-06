@@ -42,10 +42,10 @@ public partial class AppDbContext : DbContext
         // Product
         modelBuilder.Entity<Product>(entity =>
         {
-            // تعریف شرط در PostgreSQL برای اینکه مقدار SalePrice منفی نباشد
+            // تعریف شرط در PostgreSQL برای اینکه مقدار SalePrice در صورت وجود منفی نباشد
             entity.ToTable(t =>
             {
-                t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" >= 0");
+                t.HasCheckConstraint("CK_Products_SalePrice_NonNegative", "\"SalePrice\" IS NULL OR \"SalePrice\" >= 0");
             });
 
             entity.HasKey(p => p.Id);
@@ -358,12 +358,20 @@ public partial class AppDbContext : DbContext
             entity.ToTable(t =>
             {
                 t.HasCheckConstraint("CK_SaleItemAllocations_Quantity_Positive", "\"Quantity\" > 0");
+                t.HasCheckConstraint("CK_SaleItemAllocations_UnitPurchasePrice_NonNegative", "\"UnitPurchasePrice\" >= 0");
+                t.HasCheckConstraint("CK_SaleItemAllocations_UnitSalePrice_NonNegative", "\"UnitSalePrice\" >= 0");
             });
 
             entity.HasKey(a => a.Id);
 
             entity.Property(a => a.Quantity)
                 .HasPrecision(18, 3);
+
+            entity.Property(a => a.UnitPurchasePrice)
+                .HasPrecision(18, 2);
+
+            entity.Property(a => a.UnitSalePrice)
+                .HasPrecision(18, 2);
 
             entity.HasOne(a => a.SaleItem)
                 .WithMany(si => si.Allocations)

@@ -11,7 +11,7 @@ public class ProductDto
 
     public string? Description { get; set; }
 
-    public decimal SalePrice { get; set; }
+    public decimal? SalePrice { get; set; }
 
     public decimal Quantity { get; set; }
     public UnitType Unit { get; set; }

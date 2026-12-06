@@ -10,8 +10,6 @@ public class UpdateProductDto
 
     public string? Description { get; set; }
 
-    public decimal SalePrice { get; set; }
-
     public int SubCategoryId { get; set; }
 
     public UnitType Unit { get; set; }

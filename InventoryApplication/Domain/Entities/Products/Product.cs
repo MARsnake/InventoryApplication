@@ -12,7 +12,7 @@ public class Product
     public string Sku { get; set; } = string.Empty;
     public string? Description { get; set; }
 
-    public decimal SalePrice { get; set; }
+    public decimal? SalePrice { get; set; }
     public UnitType Unit { get; set; } = UnitType.Piece;
 
     public bool IsActive { get; set; } = true;

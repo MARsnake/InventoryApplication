@@ -12,6 +12,8 @@ public interface IProductService
 
     Task<ProductDto> UpdateAsync(UpdateProductDto dto);
 
+    Task<ProductDto> UpdateSalePriceAsync(UpdateProductSalePriceDto dto);
+
     Task DeactivateAsync(int productId);
 
     Task ActivateAsync(int productId);
