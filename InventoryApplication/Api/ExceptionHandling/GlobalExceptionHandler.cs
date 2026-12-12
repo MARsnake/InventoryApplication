@@ -2,6 +2,7 @@ using FluentValidation;
 using InventoryApplication.Application.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace InventoryApplication.Api.ExceptionHandling;
 
@@ -56,6 +57,15 @@ public class GlobalExceptionHandler : IExceptionHandler
                     Status = StatusCodes.Status409Conflict,
                     Title = "نقض قانون کسب‌وکار",
                     Detail = businessEx.Message
+                };
+                break;
+
+            case DbUpdateConcurrencyException:
+                problemDetails = new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "تداخل هم‌زمانی در موجودی انبار",
+                    Detail = "موجودی انبار هم‌زمان تغییر کرده است؛ لطفاً مجدداً تلاش کنید."
                 };
                 break;
 

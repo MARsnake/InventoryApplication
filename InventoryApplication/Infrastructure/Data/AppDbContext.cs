@@ -304,6 +304,10 @@ public partial class AppDbContext : DbContext
 
             entity.HasIndex(l => l.PurchaseItemId)
                 .IsUnique();
+
+            // Optimistic concurrency using PostgreSQL system column xmin
+            entity.Property<uint>("xmin")
+                .IsRowVersion();
         });
 
         // Sale
