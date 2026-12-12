@@ -1,11 +1,15 @@
 using FluentValidation;
 using InventoryApplication.Application.Interfaces.Categories;
+using InventoryApplication.Application.Interfaces.Companies;
+using InventoryApplication.Application.Interfaces.Customers;
 using InventoryApplication.Application.Interfaces.Inventory;
 using InventoryApplication.Application.Interfaces.Products;
 using InventoryApplication.Application.Interfaces.Purchases;
 using InventoryApplication.Application.Interfaces.SubCategories;
 using InventoryApplication.Application.Interfaces.Suppliers;
 using InventoryApplication.Application.Services.Categories;
+using InventoryApplication.Application.Services.Companies;
+using InventoryApplication.Application.Services.Customers;
 using InventoryApplication.Application.Services.Inventory;
 using InventoryApplication.Application.Services.Products;
 using InventoryApplication.Application.Services.Purchases;
@@ -28,6 +32,8 @@ public static class DependencyInjection
         services.AddScoped<ISupplierService, SupplierService>();
         services.AddScoped<IPurchaseService, PurchaseService>();
         services.AddScoped<IInventoryService, InventoryService>();
+        services.AddScoped<ICompanyService, CompanyService>();
+        services.AddScoped<ICustomerService, CustomerService>();
 
         return services;
     }

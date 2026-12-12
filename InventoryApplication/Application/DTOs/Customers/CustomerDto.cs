@@ -15,4 +15,12 @@ public class CustomerDto
     public int? CompanyId { get; set; }
 
     public string? CompanyName { get; set; }
+
+    public bool IsActive { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public int SalesCount { get; set; }
 }

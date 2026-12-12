@@ -19,4 +19,14 @@ public class CompanyDto
     public string? EconomicCode { get; set; }
 
     public string? RegistrationNumber { get; set; }
+
+    public bool IsActive { get; set; }
+
+    public DateTime CreatedAt { get; set; }
+
+    public DateTime? UpdatedAt { get; set; }
+
+    public int CustomersCount { get; set; }
+
+    public int SalesCount { get; set; }
 }

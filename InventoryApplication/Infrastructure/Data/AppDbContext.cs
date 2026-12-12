@@ -516,11 +516,19 @@ public partial class AppDbContext : DbContext
             entity.Property(c => c.PhoneNumber)
                 .HasMaxLength(20);
 
+            entity.HasIndex(c => c.PhoneNumber)
+                .HasDatabaseName("IX_Customers_PhoneNumber")
+                .IsUnique()
+                .HasFilter("\"PhoneNumber\" IS NOT NULL");
+
             entity.Property(c => c.Email)
                 .HasMaxLength(150);
 
             entity.Property(c => c.Address)
                 .HasMaxLength(500);
+
+            entity.Property(c => c.IsActive)
+                .HasDefaultValue(true);
 
             entity.HasOne(c => c.Company)
                 .WithMany(c => c.Customers)
@@ -551,11 +559,24 @@ public partial class AppDbContext : DbContext
             entity.Property(c => c.NationalId)
                 .HasMaxLength(20);
 
+            entity.HasIndex(c => c.NationalId)
+                .HasDatabaseName("IX_Companies_NationalId")
+                .IsUnique()
+                .HasFilter("\"NationalId\" IS NOT NULL");
+
             entity.Property(c => c.EconomicCode)
                 .HasMaxLength(20);
 
+            entity.HasIndex(c => c.EconomicCode)
+                .HasDatabaseName("IX_Companies_EconomicCode")
+                .IsUnique()
+                .HasFilter("\"EconomicCode\" IS NOT NULL");
+
             entity.Property(c => c.RegistrationNumber)
                 .HasMaxLength(30);
+
+            entity.Property(c => c.IsActive)
+                .HasDefaultValue(true);
         });
 
         // User
