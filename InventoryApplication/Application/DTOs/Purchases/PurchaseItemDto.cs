@@ -1,3 +1,5 @@
+using InventoryApplication.Domain.Enum;
+
 namespace InventoryApplication.Application.DTOs.Purchases;
 
 public class PurchaseItemDto
@@ -10,7 +12,9 @@ public class PurchaseItemDto
 
     public required string ProductSku { get; set; }
 
-    public required string UnitDisplayName { get; set; }
+    public UnitType Unit { get; set; }
+
+    public string UnitDisplayName => Unit.GetName();
 
     public decimal Quantity { get; set; }
 

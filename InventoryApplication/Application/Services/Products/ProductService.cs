@@ -415,8 +415,17 @@ public class ProductService : IProductService
                     SupplierName = pi.Purchase.Supplier.Name,
                     InitialQuantity = pi.StockLot.InitialQuantity,
                     RemainingQuantity = pi.StockLot.RemainingQuantity,
+                    UnitBasePrice = pi.UnitBasePrice,
+                    DiscountPercent = pi.DiscountPercent,
+                    DiscountAmount = pi.DiscountAmount,
                     PurchasePrice = pi.StockLot.PurchasePrice,
-                    SuggestedSalePrice = pi.StockLot.SuggestedSalePrice
+                    LatestMarketPurchasePrice = pi.StockLot.PriceHistories
+                        .OrderByDescending(h => h.ChangedAt)
+                        .ThenByDescending(h => h.Id)
+                        .Select(h => (decimal?)h.NewPurchasePrice)
+                        .FirstOrDefault() ?? pi.StockLot.PurchasePrice,
+                    SuggestedSalePrice = pi.StockLot.SuggestedSalePrice,
+                    IsGift = pi.IsGift
                 })
                 .ToList()
         });

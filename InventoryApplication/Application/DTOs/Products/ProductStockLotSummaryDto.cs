@@ -21,7 +21,17 @@ public class ProductStockLotSummaryDto
 
     public decimal RemainingQuantity { get; set; }
 
+    public decimal UnitBasePrice { get; set; }
+
+    public decimal DiscountPercent { get; set; }
+
+    public decimal DiscountAmount { get; set; }
+
     public decimal PurchasePrice { get; set; }
 
+    public decimal LatestMarketPurchasePrice { get; set; }
+
     public decimal SuggestedSalePrice { get; set; }
+
+    public bool IsGift { get; set; }
 }
