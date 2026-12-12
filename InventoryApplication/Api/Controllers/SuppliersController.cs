@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.Suppliers;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Suppliers;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,7 +32,10 @@ public class SuppliersController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var supplier = await _supplierService.GetByIdAsync(id, cancellationToken);
-        return supplier is null ? NotFound() : Ok(supplier);
+        if (supplier is null)
+            throw new NotFoundException("تأمین‌کننده", id);
+
+        return Ok(supplier);
     }
 
     [HttpPost]

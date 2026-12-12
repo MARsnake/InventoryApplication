@@ -49,19 +49,35 @@ public static class IranDateTimeHelper
         if (fromDate == default || toDate == default)
             throw new BusinessRuleException("تاریخ شروع و تاریخ پایان هر دو الزامی هستند.");
 
-        var startUtc = ConvertInputToUtc(fromDate);
-        var rawEndUtc = ConvertInputToUtc(toDate);
+        var startUtc = ConvertToUtc(fromDate);
+        var rawEndUtc = ConvertToUtc(toDate);
 
         if (startUtc > rawEndUtc)
             throw new BusinessRuleException("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
 
+        var (endUtc, isEndExclusive) = GetToUtcBound(toDate);
+        return new UtcDateRange(startUtc, endUtc, isEndExclusive);
+    }
+
+    public static DateTime ConvertToUtc(DateTime value) => ConvertInputToUtc(value, value.Kind);
+
+    public static DateTime GetFromUtc(DateTime fromDate) => ConvertInputToUtc(fromDate, fromDate.Kind);
+
+    public static (DateTime EndUtc, bool IsExclusive) GetToUtcBound(DateTime toDate)
+    {
         if (toDate.TimeOfDay == TimeSpan.Zero)
         {
             var nextDayEndUtc = ConvertInputToUtc(toDate.Date.AddDays(1), toDate.Kind);
-            return new UtcDateRange(startUtc, nextDayEndUtc, IsEndExclusive: true);
+            return (nextDayEndUtc, true);
         }
 
-        return new UtcDateRange(startUtc, rawEndUtc, IsEndExclusive: false);
+        return (ConvertInputToUtc(toDate, toDate.Kind), false);
+    }
+
+    public static void ValidateOptionalRange(DateTime? fromDate, DateTime? toDate)
+    {
+        if (fromDate.HasValue && toDate.HasValue && ConvertToUtc(fromDate.Value) > ConvertToUtc(toDate.Value))
+            throw new BusinessRuleException("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
     }
 
     public static DateTime GetIranDayStartUtc(DateTime utcDateTime)

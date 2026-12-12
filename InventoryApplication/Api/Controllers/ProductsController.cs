@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.Products;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Products;
 using Microsoft.AspNetCore.Mvc;
 
@@ -39,7 +40,10 @@ public class ProductsController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var product = await _productService.GetByIdAsync(id, cancellationToken);
-        return product is null ? NotFound() : Ok(product);
+        if (product is null)
+            throw new NotFoundException("محصول", id);
+
+        return Ok(product);
     }
 
     [HttpGet("units")]

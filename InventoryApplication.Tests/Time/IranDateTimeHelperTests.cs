@@ -88,4 +88,13 @@ public class IranDateTimeHelperTests
         Assert.Equal("1405/09/21", IranDateTimeHelper.ToPersianDateLabel(utc));
         Assert.Equal("1405/09", IranDateTimeHelper.ToPersianYearMonthLabel(utc));
     }
+
+    [Fact]
+    public void ValidateOptionalRange_FromAfterTo_ThrowsBusinessRuleException()
+    {
+        var from = new DateTime(2026, 12, 13, 0, 0, 0, DateTimeKind.Unspecified);
+        var to = new DateTime(2026, 12, 12, 0, 0, 0, DateTimeKind.Unspecified);
+
+        Assert.Throws<BusinessRuleException>(() => IranDateTimeHelper.ValidateOptionalRange(from, to));
+    }
 }

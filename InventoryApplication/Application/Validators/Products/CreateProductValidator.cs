@@ -22,6 +22,8 @@ public class CreateProductValidator : AbstractValidator<CreateProductDto>
             .WithMessage("انتخاب زیردسته‌بندی الزامی است");
 
         RuleFor(p => p.Unit)
+            .NotNull()
+            .WithMessage("انتخاب واحد اندازه‌گیری کالا الزامی است")
             .IsInEnum()
             .WithMessage("واحد اندازه‌گیری معتبر نیست");
     }

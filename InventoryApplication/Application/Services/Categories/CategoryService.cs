@@ -26,16 +26,18 @@ public class CategoryService : ICategoryService
         _updateValidator = updateValidator;
     }
 
-    public async Task<CategoryDto> CreateAsync(CreateCategoryDto dto)
+    public async Task<CategoryDto> CreateAsync(
+        CreateCategoryDto dto,
+        CancellationToken cancellationToken = default)
     {
-        await _createValidator.ValidateAndThrowAsync(dto);
+        await _createValidator.ValidateAndThrowAsync(dto, cancellationToken);
 
         var name = dto.Name.Trim();
         var normalizedName = PersianTextNormalizer.Normalize(name);
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
 
         var exists = await _context.Categories
-            .AnyAsync(c => c.NormalizedName == normalizedName);
+            .AnyAsync(c => c.NormalizedName == normalizedName, cancellationToken);
 
         if (exists)
             throw new BusinessRuleException("دسته‌بندی با این نام قبلاً ثبت شده است.");
@@ -53,7 +55,7 @@ public class CategoryService : ICategoryService
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
@@ -70,7 +72,9 @@ public class CategoryService : ICategoryService
         };
     }
 
-    public async Task<List<CategoryDto>> GetAllAsync(bool? isActive = null)
+    public async Task<List<CategoryDto>> GetAllAsync(
+        bool? isActive = null,
+        CancellationToken cancellationToken = default)
     {
         var query = _context.Categories.AsNoTracking();
 
@@ -95,10 +99,12 @@ public class CategoryService : ICategoryService
                     })
                     .ToList()
             })
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<CategoryDto?> GetByIdAsync(int categoryId)
+    public async Task<CategoryDto?> GetByIdAsync(
+        int categoryId,
+        CancellationToken cancellationToken = default)
     {
         return await _context.Categories
             .AsNoTracking()
@@ -119,15 +125,17 @@ public class CategoryService : ICategoryService
                     })
                     .ToList()
             })
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<CategoryDto> UpdateAsync(UpdateCategoryDto dto)
+    public async Task<CategoryDto> UpdateAsync(
+        UpdateCategoryDto dto,
+        CancellationToken cancellationToken = default)
     {
-        await _updateValidator.ValidateAndThrowAsync(dto);
+        await _updateValidator.ValidateAndThrowAsync(dto, cancellationToken);
 
         var category = await _context.Categories
-            .FirstOrDefaultAsync(c => c.Id == dto.Id);
+            .FirstOrDefaultAsync(c => c.Id == dto.Id, cancellationToken);
 
         if (category is null)
             throw new NotFoundException("دسته‌بندی", dto.Id);
@@ -137,7 +145,7 @@ public class CategoryService : ICategoryService
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
 
         var exists = await _context.Categories
-            .AnyAsync(c => c.Id != dto.Id && c.NormalizedName == normalizedName);
+            .AnyAsync(c => c.Id != dto.Id && c.NormalizedName == normalizedName, cancellationToken);
 
         if (exists)
             throw new BusinessRuleException("دسته‌بندی دیگری با این نام ثبت شده است.");
@@ -148,20 +156,20 @@ public class CategoryService : ICategoryService
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
             throw new BusinessRuleException("دسته‌بندی دیگری با این نام ثبت شده است.");
         }
 
-        return (await GetByIdAsync(category.Id))!;
+        return (await GetByIdAsync(category.Id, cancellationToken))!;
     }
 
-    public async Task ActivateAsync(int categoryId)
+    public async Task ActivateAsync(int categoryId, CancellationToken cancellationToken = default)
     {
         var category = await _context.Categories
-            .FirstOrDefaultAsync(c => c.Id == categoryId);
+            .FirstOrDefaultAsync(c => c.Id == categoryId, cancellationToken);
 
         if (category is null)
             throw new NotFoundException("دسته‌بندی", categoryId);
@@ -170,13 +178,13 @@ public class CategoryService : ICategoryService
             return;
 
         category.IsActive = true;
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeactivateAsync(int categoryId)
+    public async Task DeactivateAsync(int categoryId, CancellationToken cancellationToken = default)
     {
         var category = await _context.Categories
-            .FirstOrDefaultAsync(c => c.Id == categoryId);
+            .FirstOrDefaultAsync(c => c.Id == categoryId, cancellationToken);
 
         if (category is null)
             throw new NotFoundException("دسته‌بندی", categoryId);
@@ -185,19 +193,19 @@ public class CategoryService : ICategoryService
             return;
 
         category.IsActive = false;
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task DeleteAsync(int categoryId)
+    public async Task DeleteAsync(int categoryId, CancellationToken cancellationToken = default)
     {
         var category = await _context.Categories
-            .FirstOrDefaultAsync(c => c.Id == categoryId);
+            .FirstOrDefaultAsync(c => c.Id == categoryId, cancellationToken);
 
         if (category is null)
             throw new NotFoundException("دسته‌بندی", categoryId);
 
         var hasSubCategories = await _context.SubCategories
-            .AnyAsync(s => s.CategoryId == categoryId);
+            .AnyAsync(s => s.CategoryId == categoryId, cancellationToken);
 
         if (hasSubCategories)
             throw new BusinessRuleException("این دسته‌بندی دارای زیردسته‌بندی است و قابل حذف نیست. می‌توانید آن را غیرفعال کنید.");
@@ -206,7 +214,7 @@ public class CategoryService : ICategoryService
 
         try
         {
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex) when (ex.IsForeignKeyViolation())
         {

@@ -10,5 +10,5 @@ public class CreateProductDto
 
     public int SubCategoryId { get; set; }
 
-    public UnitType Unit { get; set; } = UnitType.Piece;
+    public UnitType? Unit { get; set; }
 }

@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.Sales;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Sales;
 using Microsoft.AspNetCore.Mvc;
 
@@ -43,7 +44,10 @@ public class SalesController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var sale = await _saleService.GetByIdAsync(id, cancellationToken);
-        return sale is null ? NotFound() : Ok(sale);
+        if (sale is null)
+            throw new NotFoundException("فاکتور فروش", id);
+
+        return Ok(sale);
     }
 
     [HttpPost]

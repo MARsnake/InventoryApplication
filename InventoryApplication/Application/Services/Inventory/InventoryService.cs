@@ -1,5 +1,6 @@
 using FluentValidation;
 using InventoryApplication.Application.Common.Text;
+using InventoryApplication.Application.Common.Time;
 using InventoryApplication.Application.DTOs.Inventory;
 using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Inventory;
@@ -281,16 +282,20 @@ public class InventoryService : IInventoryService
         if (movementType.HasValue)
             query = query.Where(m => m.MovementType == movementType.Value);
 
+        IranDateTimeHelper.ValidateOptionalRange(fromDate, toDate);
+
         if (fromDate.HasValue)
         {
-            var normalizedFrom = NormalizeToUtc(fromDate.Value);
+            var normalizedFrom = IranDateTimeHelper.GetFromUtc(fromDate.Value);
             query = query.Where(m => m.CreatedAt >= normalizedFrom);
         }
 
         if (toDate.HasValue)
         {
-            var normalizedTo = NormalizeToUtc(toDate.Value);
-            query = query.Where(m => m.CreatedAt <= normalizedTo);
+            var (endUtc, isExclusive) = IranDateTimeHelper.GetToUtcBound(toDate.Value);
+            query = isExclusive
+                ? query.Where(m => m.CreatedAt < endUtc)
+                : query.Where(m => m.CreatedAt <= endUtc);
         }
 
         return await query
@@ -320,6 +325,7 @@ public class InventoryService : IInventoryService
     public async Task<List<ProductPriceHistoryDto>> GetPriceHistoryAsync(
         int? productId = null,
         int? stockLotId = null,
+        int? supplierId = null,
         DateTime? fromDate = null,
         DateTime? toDate = null,
         CancellationToken cancellationToken = default)
@@ -332,16 +338,23 @@ public class InventoryService : IInventoryService
         if (stockLotId.HasValue)
             query = query.Where(h => h.StockLotId == stockLotId.Value);
 
+        if (supplierId.HasValue)
+            query = query.Where(h => h.StockLot.PurchaseItem.Purchase.SupplierId == supplierId.Value);
+
+        IranDateTimeHelper.ValidateOptionalRange(fromDate, toDate);
+
         if (fromDate.HasValue)
         {
-            var normalizedFrom = NormalizeToUtc(fromDate.Value);
+            var normalizedFrom = IranDateTimeHelper.GetFromUtc(fromDate.Value);
             query = query.Where(h => h.ChangedAt >= normalizedFrom);
         }
 
         if (toDate.HasValue)
         {
-            var normalizedTo = NormalizeToUtc(toDate.Value);
-            query = query.Where(h => h.ChangedAt <= normalizedTo);
+            var (endUtc, isExclusive) = IranDateTimeHelper.GetToUtcBound(toDate.Value);
+            query = isExclusive
+                ? query.Where(h => h.ChangedAt < endUtc)
+                : query.Where(h => h.ChangedAt <= endUtc);
         }
 
         return await query
@@ -401,13 +414,6 @@ public class InventoryService : IInventoryService
             UpdatedAt = l.UpdatedAt
         });
     }
-
-    private static DateTime NormalizeToUtc(DateTime value) => value.Kind switch
-    {
-        DateTimeKind.Utc => value,
-        DateTimeKind.Local => value.ToUniversalTime(),
-        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
-    };
 
     private static string? NormalizeDescription(string? description) =>
         string.IsNullOrWhiteSpace(description) ? null : description.Trim();

@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.Customers;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Customers;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,7 +38,10 @@ public class CustomersController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var customer = await _customerService.GetByIdAsync(id, cancellationToken);
-        return customer is null ? NotFound() : Ok(customer);
+        if (customer is null)
+            throw new NotFoundException("مشتری", id);
+
+        return Ok(customer);
     }
 
     [HttpPost]

@@ -73,4 +73,23 @@ public class SaleReturnValidatorTests
 
         Assert.False(result.IsValid);
     }
+
+    [Fact]
+    public void CreateSaleReturn_WithoutReturnDate_ShouldPass()
+    {
+        var dto = new CreateSaleReturnDto
+        {
+            SaleId = 10,
+            ReturnDate = null,
+            Description = "برگشت کالا بدون محدودیت زمانی",
+            Items =
+            [
+                new CreateSaleReturnItemDto { SaleItemId = 25, Quantity = 1 }
+            ]
+        };
+
+        var result = _validator.Validate(dto);
+
+        Assert.True(result.IsValid);
+    }
 }

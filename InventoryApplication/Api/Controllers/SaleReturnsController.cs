@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.SaleReturns;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.SaleReturns;
 using Microsoft.AspNetCore.Mvc;
 
@@ -45,7 +46,10 @@ public class SaleReturnsController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var saleReturn = await _saleReturnService.GetByIdAsync(id, cancellationToken);
-        return saleReturn is null ? NotFound() : Ok(saleReturn);
+        if (saleReturn is null)
+            throw new NotFoundException("سند مرجوعی فروش", id);
+
+        return Ok(saleReturn);
     }
 
     [HttpPost]

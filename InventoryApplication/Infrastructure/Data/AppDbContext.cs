@@ -179,6 +179,15 @@ public partial class AppDbContext : DbContext
                 .IsRequired()
                 .HasMaxLength(150);
 
+            entity.Property(s => s.NormalizedName)
+                .IsRequired()
+                .HasMaxLength(200)
+                .HasDefaultValue(string.Empty);
+
+            entity.HasIndex(s => s.NormalizedName)
+                .HasDatabaseName("IX_Suppliers_NormalizedName")
+                .IsUnique();
+
             entity.Property(s => s.Phone)
                 .HasMaxLength(20);
 

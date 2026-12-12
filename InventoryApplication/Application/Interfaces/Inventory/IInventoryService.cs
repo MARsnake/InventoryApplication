@@ -36,6 +36,7 @@ public interface IInventoryService
     Task<List<ProductPriceHistoryDto>> GetPriceHistoryAsync(
         int? productId = null,
         int? stockLotId = null,
+        int? supplierId = null,
         DateTime? fromDate = null,
         DateTime? toDate = null,
         CancellationToken cancellationToken = default);

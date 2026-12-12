@@ -36,9 +36,9 @@ public class SupplierService : ISupplierService
         var address = string.IsNullOrWhiteSpace(dto.Address) ? null : dto.Address.Trim();
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
 
-        var normalizedName = name.ToLower();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var duplicateExists = await _context.Suppliers
-            .AnyAsync(s => s.Name.ToLower() == normalizedName, cancellationToken);
+            .AnyAsync(s => s.NormalizedName == normalizedName, cancellationToken);
 
         if (duplicateExists)
             throw new BusinessRuleException("تأمین‌کننده‌ای با این نام قبلاً ثبت شده است.");
@@ -46,6 +46,7 @@ public class SupplierService : ISupplierService
         var supplier = new Supplier
         {
             Name = name,
+            NormalizedName = normalizedName,
             Phone = phone,
             Address = address,
             Description = description,
@@ -54,7 +55,15 @@ public class SupplierService : ISupplierService
         };
 
         _context.Suppliers.Add(supplier);
-        await _context.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            throw new BusinessRuleException("تأمین‌کننده‌ای با این نام قبلاً ثبت شده است.");
+        }
 
         return new SupplierDto
         {
@@ -82,10 +91,13 @@ public class SupplierService : ISupplierService
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            var pattern = $"%{LikeHelper.EscapeLikePattern(searchTerm.Trim())}%";
+            var rawPattern = $"%{LikeHelper.EscapeLikePattern(searchTerm.Trim())}%";
+            var normalizedSearch = PersianTextNormalizer.Normalize(searchTerm);
+            var normalizedPattern = $"%{LikeHelper.EscapeLikePattern(normalizedSearch)}%";
+
             query = query.Where(s =>
-                EF.Functions.ILike(s.Name, pattern, LikeHelper.EscapeCharacter) ||
-                (s.Phone != null && EF.Functions.ILike(s.Phone, pattern, LikeHelper.EscapeCharacter)));
+                EF.Functions.ILike(s.NormalizedName, normalizedPattern, LikeHelper.EscapeCharacter) ||
+                (s.Phone != null && EF.Functions.ILike(s.Phone, rawPattern, LikeHelper.EscapeCharacter)));
         }
 
         return await query
@@ -144,20 +156,28 @@ public class SupplierService : ISupplierService
         var address = string.IsNullOrWhiteSpace(dto.Address) ? null : dto.Address.Trim();
         var description = string.IsNullOrWhiteSpace(dto.Description) ? null : dto.Description.Trim();
 
-        var normalizedName = name.ToLower();
+        var normalizedName = PersianTextNormalizer.Normalize(name);
         var duplicateExists = await _context.Suppliers
-            .AnyAsync(s => s.Id != dto.Id && s.Name.ToLower() == normalizedName, cancellationToken);
+            .AnyAsync(s => s.Id != dto.Id && s.NormalizedName == normalizedName, cancellationToken);
 
         if (duplicateExists)
             throw new BusinessRuleException("تأمین‌کننده دیگری با این نام ثبت شده است.");
 
         supplier.Name = name;
+        supplier.NormalizedName = normalizedName;
         supplier.Phone = phone;
         supplier.Address = address;
         supplier.Description = description;
         supplier.UpdatedAt = DateTime.UtcNow;
 
-        await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex.IsUniqueViolation())
+        {
+            throw new BusinessRuleException("تأمین‌کننده دیگری با این نام ثبت شده است.");
+        }
 
         return (await GetByIdAsync(supplier.Id, cancellationToken))!;
     }

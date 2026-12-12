@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.Companies;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Companies;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,7 +32,10 @@ public class CompaniesController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var company = await _companyService.GetByIdAsync(id, cancellationToken);
-        return company is null ? NotFound() : Ok(company);
+        if (company is null)
+            throw new NotFoundException("شرکت", id);
+
+        return Ok(company);
     }
 
     [HttpPost]

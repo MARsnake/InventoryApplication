@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.Inventory;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Inventory;
 using InventoryApplication.Domain.Enum;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +43,10 @@ public class InventoryController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var lot = await _inventoryService.GetStockLotByIdAsync(id, cancellationToken);
-        return lot is null ? NotFound() : Ok(lot);
+        if (lot is null)
+            throw new NotFoundException("محموله انبار", id);
+
+        return Ok(lot);
     }
 
     [HttpPatch("products/{productId:int}/sale-price")]
@@ -89,6 +93,7 @@ public class InventoryController : ControllerBase
     public async Task<ActionResult<List<ProductPriceHistoryDto>>> GetPriceHistory(
         [FromQuery] int? productId = null,
         [FromQuery] int? stockLotId = null,
+        [FromQuery] int? supplierId = null,
         [FromQuery] DateTime? fromDate = null,
         [FromQuery] DateTime? toDate = null,
         CancellationToken cancellationToken = default)
@@ -96,6 +101,7 @@ public class InventoryController : ControllerBase
         var history = await _inventoryService.GetPriceHistoryAsync(
             productId,
             stockLotId,
+            supplierId,
             fromDate,
             toDate,
             cancellationToken);

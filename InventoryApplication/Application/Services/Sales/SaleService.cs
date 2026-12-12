@@ -1,5 +1,6 @@
 using FluentValidation;
 using InventoryApplication.Application.Common.Text;
+using InventoryApplication.Application.Common.Time;
 using InventoryApplication.Application.DTOs.Sales;
 using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Sales;
@@ -90,19 +91,37 @@ public class SaleService : ISaleService
             }
         }
 
-        // استخراج آخرین قیمت فروش پیشنهادی هر کالا از آخرین محموله به‌روزشده/ورودی آن کالا
+        // استخراج آخرین قیمت فروش پیشنهادی هر کالا از جدیدترین رکورد تاریخچه قیمت محموله‌های فعال (مستقل از UpdatedAt تغییر موجودی)
+        var availableLotIds = availableLots.Select(l => l.Id).ToList();
+        var latestHistorySalePriceByProductId = await _context.ProductPriceHistories
+            .AsNoTracking()
+            .Where(h => availableLotIds.Contains(h.StockLotId))
+            .GroupBy(h => h.StockLot.PurchaseItem.ProductId)
+            .Select(g => new
+            {
+                ProductId = g.Key,
+                LatestSalePrice = g
+                    .OrderByDescending(h => h.ChangedAt)
+                    .ThenByDescending(h => h.Id)
+                    .Select(h => h.NewSalePrice)
+                    .First()
+            })
+            .ToDictionaryAsync(x => x.ProductId, x => x.LatestSalePrice, cancellationToken);
+
         var latestSuggestedPriceByProductId = lotsByProductId.ToDictionary(
             kvp => kvp.Key,
-            kvp => kvp.Value
-                .OrderByDescending(l => l.UpdatedAt ?? l.CreatedAt)
-                .ThenByDescending(l => l.Id)
-                .First()
-                .SuggestedSalePrice);
+            kvp => latestHistorySalePriceByProductId.TryGetValue(kvp.Key, out var historyPrice)
+                ? historyPrice
+                : kvp.Value
+                    .OrderByDescending(l => l.CreatedAt)
+                    .ThenByDescending(l => l.Id)
+                    .First()
+                    .SuggestedSalePrice);
 
         var sale = new Sale
         {
             SaleNumber = saleNumber,
-            SaleDate = NormalizeToUtc(dto.SaleDate),
+            SaleDate = IranDateTimeHelper.ConvertToUtc(dto.SaleDate),
             CustomerId = dto.CustomerId,
             CompanyId = dto.CompanyId,
             Description = NormalizeOptional(dto.Description),
@@ -225,16 +244,20 @@ public class SaleService : ISaleService
         if (productId.HasValue)
             query = query.Where(s => s.SaleItems.Any(si => si.ProductId == productId.Value));
 
+        IranDateTimeHelper.ValidateOptionalRange(fromDate, toDate);
+
         if (fromDate.HasValue)
         {
-            var normalizedFrom = NormalizeToUtc(fromDate.Value);
+            var normalizedFrom = IranDateTimeHelper.GetFromUtc(fromDate.Value);
             query = query.Where(s => s.SaleDate >= normalizedFrom);
         }
 
         if (toDate.HasValue)
         {
-            var normalizedTo = NormalizeToUtc(toDate.Value);
-            query = query.Where(s => s.SaleDate <= normalizedTo);
+            var (endUtc, isExclusive) = IranDateTimeHelper.GetToUtcBound(toDate.Value);
+            query = isExclusive
+                ? query.Where(s => s.SaleDate < endUtc)
+                : query.Where(s => s.SaleDate <= endUtc);
         }
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -484,13 +507,6 @@ public class SaleService : ISaleService
                 return candidate;
         }
     }
-
-    private static DateTime NormalizeToUtc(DateTime value) => value.Kind switch
-    {
-        DateTimeKind.Utc => value,
-        DateTimeKind.Local => value.ToUniversalTime(),
-        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
-    };
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

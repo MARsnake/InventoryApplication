@@ -75,7 +75,7 @@ public class ProductService : IProductService
             NormalizedName = normalizedName,
             Sku = sku,
             Description = description,
-            Unit = dto.Unit,
+            Unit = dto.Unit!.Value,
             IsActive = true,
             CreatedAt = DateTime.UtcNow,
             SubCategoryId = dto.SubCategoryId
@@ -180,6 +180,17 @@ public class ProductService : IProductService
         if (duplicateExists)
             throw new BusinessRuleException("محصول دیگری با این نام در این زیردسته‌بندی ثبت شده است.");
 
+        if (product.Unit != dto.Unit)
+        {
+            var hasHistory = await _context.PurchaseItems
+                .AnyAsync(pi => pi.ProductId == product.Id, cancellationToken)
+                || await _context.SaleItems
+                .AnyAsync(si => si.ProductId == product.Id, cancellationToken);
+
+            if (hasHistory)
+                throw new BusinessRuleException("برای کالایی که دارای سابقه خرید یا فروش است، امکان تغییر واحد اندازه‌گیری وجود ندارد.");
+        }
+
         product.Name = name;
         product.NormalizedName = normalizedName;
         product.Description = description;
@@ -223,6 +234,8 @@ public class ProductService : IProductService
     public async Task ActivateAsync(int productId, CancellationToken cancellationToken = default)
     {
         var product = await _context.Products
+            .Include(p => p.SubCategory)
+                .ThenInclude(s => s.Category)
             .FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
 
         if (product is null)
@@ -230,6 +243,12 @@ public class ProductService : IProductService
 
         if (product.IsActive)
             return;
+
+        if (!product.SubCategory.Category.IsActive)
+            throw new BusinessRuleException("امکان فعال‌سازی محصول در حالی که دسته‌بندی والد آن غیرفعال است وجود ندارد.");
+
+        if (!product.SubCategory.IsActive)
+            throw new BusinessRuleException("امکان فعال‌سازی محصول در حالی که زیردسته‌بندی والد آن غیرفعال است وجود ندارد.");
 
         product.IsActive = true;
         product.UpdatedAt = DateTime.UtcNow;

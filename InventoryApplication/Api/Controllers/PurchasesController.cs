@@ -1,4 +1,5 @@
 using InventoryApplication.Application.DTOs.Purchases;
+using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Purchases;
 using InventoryApplication.Domain.Enum;
 using Microsoft.AspNetCore.Mvc;
@@ -42,7 +43,10 @@ public class PurchasesController : ControllerBase
         CancellationToken cancellationToken = default)
     {
         var purchase = await _purchaseService.GetByIdAsync(id, cancellationToken);
-        return purchase is null ? NotFound() : Ok(purchase);
+        if (purchase is null)
+            throw new NotFoundException("سند خرید", id);
+
+        return Ok(purchase);
     }
 
     [HttpPost]

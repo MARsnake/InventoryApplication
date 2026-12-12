@@ -2,7 +2,6 @@ using System.Text.Json.Serialization;
 using InventoryApplication.Api.ExceptionHandling;
 using InventoryApplication.Application.DependencyInjections;
 using InventoryApplication.Infrastructure;
-using InventoryApplication.Infrastructure.Data.Backfills;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,12 +21,6 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
-
-using (var scope = app.Services.CreateScope())
-{
-    var backfill = scope.ServiceProvider.GetRequiredService<ProductNormalizedNameBackfillService>();
-    await backfill.BackfillAsync();
-}
 
 app.UseExceptionHandler();
 

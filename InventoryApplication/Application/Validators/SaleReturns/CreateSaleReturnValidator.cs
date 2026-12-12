@@ -12,8 +12,9 @@ public class CreateSaleReturnValidator : AbstractValidator<CreateSaleReturnDto>
             .WithMessage("شناسه فاکتور فروش الزامی است.");
 
         RuleFor(r => r.ReturnDate)
-            .NotEmpty()
-            .WithMessage("تاریخ ثبت مرجوعی الزامی است.");
+            .Must(date => date!.Value != default)
+            .WithMessage("تاریخ ثبت مرجوعی معتبر نیست.")
+            .When(r => r.ReturnDate.HasValue);
 
         RuleFor(r => r.Description)
             .NotEmpty()

@@ -4,7 +4,7 @@ public class CreateSaleReturnDto
 {
     public int SaleId { get; set; }
 
-    public DateTime ReturnDate { get; set; }
+    public DateTime? ReturnDate { get; set; }
 
     public required string Description { get; set; }
 

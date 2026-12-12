@@ -1,5 +1,6 @@
 using FluentValidation;
 using InventoryApplication.Application.Common.Text;
+using InventoryApplication.Application.Common.Time;
 using InventoryApplication.Application.DTOs.Purchases;
 using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.Purchases;
@@ -46,7 +47,7 @@ public class PurchaseService : IPurchaseService
         var purchase = new Purchase
         {
             PurchaseNumber = purchaseNumber,
-            PurchaseDate = NormalizeToUtc(dto.PurchaseDate),
+            PurchaseDate = IranDateTimeHelper.ConvertToUtc(dto.PurchaseDate),
             Status = PurchaseStatus.Pending,
             SupplierId = dto.SupplierId,
             Description = NormalizeDescription(dto.Description),
@@ -88,16 +89,20 @@ public class PurchaseService : IPurchaseService
         if (status.HasValue)
             query = query.Where(p => p.Status == status.Value);
 
+        IranDateTimeHelper.ValidateOptionalRange(fromDate, toDate);
+
         if (fromDate.HasValue)
         {
-            var normalizedFrom = NormalizeToUtc(fromDate.Value);
+            var normalizedFrom = IranDateTimeHelper.GetFromUtc(fromDate.Value);
             query = query.Where(p => p.PurchaseDate >= normalizedFrom);
         }
 
         if (toDate.HasValue)
         {
-            var normalizedTo = NormalizeToUtc(toDate.Value);
-            query = query.Where(p => p.PurchaseDate <= normalizedTo);
+            var (endUtc, isExclusive) = IranDateTimeHelper.GetToUtcBound(toDate.Value);
+            query = isExclusive
+                ? query.Where(p => p.PurchaseDate < endUtc)
+                : query.Where(p => p.PurchaseDate <= endUtc);
         }
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -159,7 +164,7 @@ public class PurchaseService : IPurchaseService
         _context.PurchaseItems.RemoveRange(purchase.PurchaseItems);
 
         purchase.SupplierId = dto.SupplierId;
-        purchase.PurchaseDate = NormalizeToUtc(dto.PurchaseDate);
+        purchase.PurchaseDate = IranDateTimeHelper.ConvertToUtc(dto.PurchaseDate);
         purchase.Description = NormalizeDescription(dto.Description);
         purchase.UpdatedAt = DateTime.UtcNow;
         purchase.PurchaseItems = newItems;
@@ -214,22 +219,60 @@ public class PurchaseService : IPurchaseService
 
         var now = DateTime.UtcNow;
 
+        // تعیین قیمت فروش پیشنهادی واحد و جدیدترین برای هر کالا در این سند خرید
+        var unifiedSalePriceByProductId = purchase.PurchaseItems
+            .GroupBy(pi => pi.ProductId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Where(i => !i.IsGift).OrderBy(i => i.Id).LastOrDefault()?.SuggestedSalePrice
+                    ?? g.OrderBy(i => i.Id).Last().SuggestedSalePrice);
+
+        var approvedProductIds = unifiedSalePriceByProductId.Keys.ToList();
+
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
         try
         {
+            // همگام‌سازی قیمت فروش پیشنهادی تمام محموله‌های فعال قبلی این کالاها با آخرین قیمت فروش جدید (با حفظ کامل تاریخچه هر محموله)
+            var existingActiveLots = await _context.StockLots
+                .Include(l => l.PurchaseItem)
+                .Where(l => approvedProductIds.Contains(l.PurchaseItem.ProductId) && l.RemainingQuantity > 0)
+                .ToListAsync(cancellationToken);
+
+            var existingActiveLotIds = existingActiveLots.Select(l => l.Id).ToList();
+            Dictionary<int, decimal?> latestPurchasePriceByExistingLotId = [];
+
+            if (existingActiveLotIds.Count > 0)
+            {
+                latestPurchasePriceByExistingLotId = await _context.StockLots
+                    .AsNoTracking()
+                    .Where(l => existingActiveLotIds.Contains(l.Id))
+                    .Select(l => new
+                    {
+                        l.Id,
+                        LatestPurchasePrice = l.PriceHistories
+                            .OrderByDescending(h => h.ChangedAt)
+                            .ThenByDescending(h => h.Id)
+                            .Select(h => (decimal?)h.NewPurchasePrice)
+                            .FirstOrDefault()
+                    })
+                    .ToDictionaryAsync(x => x.Id, x => x.LatestPurchasePrice, cancellationToken);
+            }
+
             purchase.Status = PurchaseStatus.Approved;
             purchase.UpdatedAt = now;
 
             foreach (var item in purchase.PurchaseItems)
             {
+                var unifiedSalePrice = unifiedSalePriceByProductId[item.ProductId];
+
                 var stockLot = new StockLot
                 {
                     PurchaseItemId = item.Id,
                     InitialQuantity = item.Quantity,
                     RemainingQuantity = item.Quantity,
                     PurchasePrice = item.PurchasePrice,
-                    SuggestedSalePrice = item.SuggestedSalePrice,
+                    SuggestedSalePrice = unifiedSalePrice,
                     CreatedAt = now
                 };
 
@@ -239,7 +282,7 @@ public class PurchaseService : IPurchaseService
                     OldPurchasePrice = null,
                     NewPurchasePrice = item.PurchasePrice,
                     OldSalePrice = null,
-                    NewSalePrice = item.SuggestedSalePrice,
+                    NewSalePrice = unifiedSalePrice,
                     ChangedAt = now,
                     Description = item.IsGift
                         ? $"ثبت قیمت اولیه محموله اشانتیون (سند خرید {purchase.PurchaseNumber})"
@@ -259,6 +302,33 @@ public class PurchaseService : IPurchaseService
                 _context.StockLots.Add(stockLot);
                 _context.ProductPriceHistories.Add(initialPriceHistory);
                 _context.StockMovements.Add(stockMovement);
+            }
+
+            foreach (var existingLot in existingActiveLots)
+            {
+                var newSalePrice = unifiedSalePriceByProductId[existingLot.PurchaseItem.ProductId];
+                if (existingLot.SuggestedSalePrice == newSalePrice)
+                    continue;
+
+                var oldSalePrice = existingLot.SuggestedSalePrice;
+                var refPurchasePrice = latestPurchasePriceByExistingLotId.TryGetValue(existingLot.Id, out var latestPrice) && latestPrice.HasValue
+                    ? latestPrice.Value
+                    : existingLot.PurchasePrice;
+
+                // قیمت خرید اولیه محموله قبلی قفل می‌ماند و فقط قیمت فروش پیشنهادی با تاریخچه همگام می‌شود
+                existingLot.SuggestedSalePrice = newSalePrice;
+                existingLot.UpdatedAt = now;
+
+                _context.ProductPriceHistories.Add(new ProductPriceHistory
+                {
+                    StockLotId = existingLot.Id,
+                    OldPurchasePrice = refPurchasePrice,
+                    NewPurchasePrice = refPurchasePrice,
+                    OldSalePrice = oldSalePrice,
+                    NewSalePrice = newSalePrice,
+                    ChangedAt = now,
+                    Description = $"همگام‌سازی قیمت فروش محموله با آخرین قیمت خرید تأییدشده ({purchase.PurchaseNumber})"
+                });
             }
 
             await _context.SaveChangesAsync(cancellationToken);
@@ -565,13 +635,6 @@ public class PurchaseService : IPurchaseService
                 return candidate;
         }
     }
-
-    private static DateTime NormalizeToUtc(DateTime value) => value.Kind switch
-    {
-        DateTimeKind.Utc => value,
-        DateTimeKind.Local => value.ToUniversalTime(),
-        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
-    };
 
     private static string? NormalizeDescription(string? description) =>
         string.IsNullOrWhiteSpace(description) ? null : description.Trim();

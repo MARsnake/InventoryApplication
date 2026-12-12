@@ -1,5 +1,6 @@
 using FluentValidation;
 using InventoryApplication.Application.Common.Text;
+using InventoryApplication.Application.Common.Time;
 using InventoryApplication.Application.DTOs.SaleReturns;
 using InventoryApplication.Application.Exceptions;
 using InventoryApplication.Application.Interfaces.SaleReturns;
@@ -35,8 +36,10 @@ public class SaleReturnService : ISaleReturnService
         await _createValidator.ValidateAndThrowAsync(dto, cancellationToken);
 
         var returnNumber = await GenerateReturnNumberAsync(cancellationToken);
-        var returnDate = NormalizeToUtc(dto.ReturnDate);
         var now = DateTime.UtcNow;
+        var returnDate = dto.ReturnDate.HasValue
+            ? IranDateTimeHelper.ConvertToUtc(dto.ReturnDate.Value)
+            : now;
 
         await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
 
@@ -55,12 +58,6 @@ public class SaleReturnService : ISaleReturnService
 
         if (sale is null)
             throw new NotFoundException("فاکتور فروش", dto.SaleId);
-
-        if (returnDate < sale.SaleDate)
-        {
-            throw new BusinessRuleException(
-                "تاریخ ثبت مرجوعی نمی‌تواند قبل از تاریخ ثبت فاکتور فروش باشد.");
-        }
 
         var saleItemsById = sale.SaleItems.ToDictionary(si => si.Id);
 
@@ -206,16 +203,20 @@ public class SaleReturnService : ISaleReturnService
                 ri => ri.SaleItemAllocation.SaleItem.ProductId == productId.Value));
         }
 
+        IranDateTimeHelper.ValidateOptionalRange(fromDate, toDate);
+
         if (fromDate.HasValue)
         {
-            var normalizedFrom = NormalizeToUtc(fromDate.Value);
+            var normalizedFrom = IranDateTimeHelper.GetFromUtc(fromDate.Value);
             query = query.Where(r => r.ReturnDate >= normalizedFrom);
         }
 
         if (toDate.HasValue)
         {
-            var normalizedTo = NormalizeToUtc(toDate.Value);
-            query = query.Where(r => r.ReturnDate <= normalizedTo);
+            var (endUtc, isExclusive) = IranDateTimeHelper.GetToUtcBound(toDate.Value);
+            query = isExclusive
+                ? query.Where(r => r.ReturnDate < endUtc)
+                : query.Where(r => r.ReturnDate <= endUtc);
         }
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -330,13 +331,6 @@ public class SaleReturnService : ISaleReturnService
                 return candidate;
         }
     }
-
-    private static DateTime NormalizeToUtc(DateTime value) => value.Kind switch
-    {
-        DateTimeKind.Utc => value,
-        DateTimeKind.Local => value.ToUniversalTime(),
-        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
-    };
 
     private static string? NormalizeOptional(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();
