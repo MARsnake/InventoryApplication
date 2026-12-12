@@ -338,7 +338,10 @@ public partial class AppDbContext : DbContext
             entity.ToTable(t =>
             {
                 t.HasCheckConstraint("CK_SaleItems_Quantity_Positive", "\"Quantity\" > 0");
-                t.HasCheckConstraint("CK_SaleItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" IS NULL OR \"SuggestedSalePrice\" >= 0");
+                t.HasCheckConstraint("CK_SaleItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
+                t.HasCheckConstraint("CK_SaleItems_DiscountPercent_Range", "\"DiscountPercent\" >= 0 AND \"DiscountPercent\" <= 100");
+                t.HasCheckConstraint("CK_SaleItems_DiscountAmount_NonNegative", "\"DiscountAmount\" >= 0");
+                t.HasCheckConstraint("CK_SaleItems_DiscountAmount_NotExceedSuggestedPrice", "\"DiscountAmount\" <= \"SuggestedSalePrice\"");
                 t.HasCheckConstraint("CK_SaleItems_ActualSalePrice_NonNegative", "\"ActualSalePrice\" >= 0");
             });
 
@@ -349,6 +352,14 @@ public partial class AppDbContext : DbContext
 
             entity.Property(si => si.SuggestedSalePrice)
                 .HasPrecision(18, 2);
+
+            entity.Property(si => si.DiscountPercent)
+                .HasPrecision(5, 2)
+                .HasDefaultValue(0m);
+
+            entity.Property(si => si.DiscountAmount)
+                .HasPrecision(18, 2)
+                .HasDefaultValue(0m);
 
             entity.Property(si => si.ActualSalePrice)
                 .HasPrecision(18, 2);

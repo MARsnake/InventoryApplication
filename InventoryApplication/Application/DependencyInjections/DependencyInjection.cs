@@ -5,6 +5,7 @@ using InventoryApplication.Application.Interfaces.Customers;
 using InventoryApplication.Application.Interfaces.Inventory;
 using InventoryApplication.Application.Interfaces.Products;
 using InventoryApplication.Application.Interfaces.Purchases;
+using InventoryApplication.Application.Interfaces.Sales;
 using InventoryApplication.Application.Interfaces.SubCategories;
 using InventoryApplication.Application.Interfaces.Suppliers;
 using InventoryApplication.Application.Services.Categories;
@@ -13,6 +14,7 @@ using InventoryApplication.Application.Services.Customers;
 using InventoryApplication.Application.Services.Inventory;
 using InventoryApplication.Application.Services.Products;
 using InventoryApplication.Application.Services.Purchases;
+using InventoryApplication.Application.Services.Sales;
 using InventoryApplication.Application.Services.SubCategories;
 using InventoryApplication.Application.Services.Suppliers;
 using InventoryApplication.Application.Validators.Products;
@@ -34,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IInventoryService, InventoryService>();
         services.AddScoped<ICompanyService, CompanyService>();
         services.AddScoped<ICustomerService, CustomerService>();
+        services.AddScoped<ISaleService, SaleService>();
 
         return services;
     }

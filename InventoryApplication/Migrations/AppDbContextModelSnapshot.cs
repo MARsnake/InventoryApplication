@@ -697,6 +697,18 @@ namespace InventoryApplication.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<decimal>("DiscountAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<decimal>("DiscountPercent")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasDefaultValue(0m);
+
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
@@ -707,7 +719,7 @@ namespace InventoryApplication.Migrations
                     b.Property<int>("SaleId")
                         .HasColumnType("integer");
 
-                    b.Property<decimal?>("SuggestedSalePrice")
+                    b.Property<decimal>("SuggestedSalePrice")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
@@ -721,9 +733,15 @@ namespace InventoryApplication.Migrations
                         {
                             t.HasCheckConstraint("CK_SaleItems_ActualSalePrice_NonNegative", "\"ActualSalePrice\" >= 0");
 
+                            t.HasCheckConstraint("CK_SaleItems_DiscountAmount_NonNegative", "\"DiscountAmount\" >= 0");
+
+                            t.HasCheckConstraint("CK_SaleItems_DiscountAmount_NotExceedSuggestedPrice", "\"DiscountAmount\" <= \"SuggestedSalePrice\"");
+
+                            t.HasCheckConstraint("CK_SaleItems_DiscountPercent_Range", "\"DiscountPercent\" >= 0 AND \"DiscountPercent\" <= 100");
+
                             t.HasCheckConstraint("CK_SaleItems_Quantity_Positive", "\"Quantity\" > 0");
 
-                            t.HasCheckConstraint("CK_SaleItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" IS NULL OR \"SuggestedSalePrice\" >= 0");
+                            t.HasCheckConstraint("CK_SaleItems_SuggestedSalePrice_NonNegative", "\"SuggestedSalePrice\" >= 0");
                         });
                 });
 
