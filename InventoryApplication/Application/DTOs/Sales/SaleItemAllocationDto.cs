@@ -12,6 +12,10 @@ public class SaleItemAllocationDto
 
     public decimal Quantity { get; set; }
 
+    public decimal ReturnedQuantity { get; set; }
+
+    public decimal RemainingReturnableQuantity => Quantity - ReturnedQuantity;
+
     public decimal UnitPurchasePrice { get; set; }
 
     public decimal UnitSalePrice { get; set; }

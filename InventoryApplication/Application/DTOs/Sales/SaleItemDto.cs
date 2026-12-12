@@ -18,6 +18,10 @@ public class SaleItemDto
 
     public decimal Quantity { get; set; }
 
+    public decimal ReturnedQuantity { get; set; }
+
+    public decimal RemainingReturnableQuantity => Quantity - ReturnedQuantity;
+
     public decimal SuggestedSalePrice { get; set; }
 
     public decimal DiscountPercent { get; set; }

@@ -414,6 +414,7 @@ public class SaleService : ISaleService
                             PurchaseId = a.StockLot.PurchaseItem.PurchaseId,
                             PurchaseNumber = a.StockLot.PurchaseItem.Purchase.PurchaseNumber,
                             Quantity = a.Quantity,
+                            ReturnedQuantity = a.SaleReturnItems.Sum(ri => ri.Quantity),
                             UnitPurchasePrice = a.UnitPurchasePrice,
                             UnitSalePrice = a.UnitSalePrice
                         })
@@ -437,14 +438,17 @@ public class SaleService : ISaleService
             var lineNet = Math.Round(item.Quantity * item.ActualSalePrice, 2, MidpointRounding.AwayFromZero);
 
             decimal lineCost = 0m;
+            decimal lineReturned = 0m;
             foreach (var allocation in item.Allocations)
             {
                 allocation.LineCostTotal = Math.Round(allocation.Quantity * allocation.UnitPurchasePrice, 2, MidpointRounding.AwayFromZero);
                 allocation.LineRevenueTotal = Math.Round(allocation.Quantity * allocation.UnitSalePrice, 2, MidpointRounding.AwayFromZero);
                 allocation.LineProfit = allocation.LineRevenueTotal - allocation.LineCostTotal;
                 lineCost += allocation.LineCostTotal;
+                lineReturned += allocation.ReturnedQuantity;
             }
 
+            item.ReturnedQuantity = lineReturned;
             item.LineSuggestedTotal = lineSuggested;
             item.LineDiscountTotal = lineDiscount;
             item.LineNetTotal = lineNet;
