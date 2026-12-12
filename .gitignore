@@ -75,3 +75,7 @@ publish/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Archives & local exports
+*.zip
+project_code.txt
